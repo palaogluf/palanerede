@@ -1,0 +1,3440 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PALA BUGÜN NEREDE? — Takvim ve Görevlendirme</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #F3ECDD;
+      --cream-deep: #E9DFC9;
+      --ivory: #FCF9F1;
+      --pala-green: #0F5138;
+      --pala-green-deep: #093B28;
+      --pala-red: #A51E2D;
+      --pala-red-deep: #821622;
+      --ink: #1C1A16;
+      --muted: #625C4F;
+      --sage: #9DB3A2;
+      --light-green: #E6EDE1;
+      --light-red: #F7E3DF;
+      --tennis-yellow: #FEF08A;
+      --tennis-yellow-deep: #FDE047;
+      --tennis-border: #CA8A04;
+      --basket-orange: #EA580C;
+      --basket-orange-deep: #C2410C;
+      --futbol-green: #15803D;
+      --futbol-green-deep: #0F5138;
+      --night-navy: #1E3A8A;
+      --night-navy-deep: #0F172A;
+      /* Soft & Elit Yayın Paleti: Fildişi + Zümrüt Yeşil + Bordo/Kırmızı + Basketbol/Futbol */
+      --obsidian: #0C3B2A;
+      --slate-navy: #144D37;
+      --cyan-neon: #E8DEC8;
+      --coral-pulse: #A51E2D;
+      --gold-clock: #D97706;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Archivo', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(15, 81, 56, 0.06), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(165, 30, 45, 0.045), transparent 34%),
+        linear-gradient(180deg, #F6F0E3 0%, var(--cream) 52%, #EFE6D3 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .pala-header {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 86% 50%, rgba(165, 30, 45, 0.08), transparent 44%),
+        linear-gradient(108deg, #FCF9F1 0%, #F2EBD9 56%, #E3ECE5 84%, #C9D8CD 100%);
+      border-bottom: 3px solid var(--pala-green);
+      box-shadow: 0 8px 24px rgba(15, 81, 56, 0.10);
+      backdrop-filter: blur(8px);
+    }
+
+    .pala-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          -32deg,
+          rgba(15, 81, 56, 0.03) 0px,
+          rgba(15, 81, 56, 0.03) 1px,
+          transparent 1px,
+          transparent 26px
+        ),
+        linear-gradient(
+          112deg,
+          transparent 72%,
+          rgba(15, 81, 56, 0.12) 72.3%,
+          rgba(165, 30, 45, 0.10) 88%,
+          transparent 88.4%
+        );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .pala-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(252, 249, 241, 0.28) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: heroSweep 10s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .pala-header > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .pala-header .font-display {
+      color: var(--pala-green) !important;
+      text-shadow: none;
+    }
+
+    .pala-header .text-\[\#625C4F\] {
+      color: var(--muted) !important;
+      text-shadow: none;
+    }
+
+    .glass-panel {
+      background: linear-gradient(180deg, var(--ivory) 0%, #F9F4E8 100%);
+      border: 1.5px solid var(--pala-green);
+      box-shadow: 0 8px 24px rgba(15, 81, 56, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .period-toolbar-panel {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 10% 50%, rgba(165, 30, 45, 0.08), transparent 36%),
+        repeating-linear-gradient(
+          -32deg,
+          rgba(15, 81, 56, 0.03) 0px,
+          rgba(15, 81, 56, 0.03) 1px,
+          transparent 1px,
+          transparent 24px
+        ),
+        linear-gradient(96deg, #F3D9DD 0%, #FBF6EA 38%, #E7F0E9 74%, #D2E3D9 100%);
+      border: 1.5px solid #0F5138;
+      border-left: 5px solid var(--pala-green);
+      box-shadow: 0 6px 18px rgba(15, 81, 56, 0.09);
+    }
+
+    .total-stat-pill {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(120deg, #0D4430 0%, #165C42 58%, #3B2029 100%);
+      border: 2px solid #0F5138;
+      color: #FCF9F1;
+      box-shadow: 0 6px 16px rgba(15, 81, 56, 0.16);
+    }
+
+    .total-stat-pill span:last-child {
+      color: #FEF08A !important;
+    }
+
+    .duty-stat-pill {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(120deg, #0D4430 0%, #165C42 58%, #3B2029 100%);
+      border: 2px solid #0F5138;
+      color: #FCF9F1;
+      box-shadow: 0 6px 16px rgba(15, 81, 56, 0.16);
+    }
+
+    .duty-stat-pill strong {
+      color: #FEF08A !important;
+    }
+
+    .hero-banner {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 86% 24%, rgba(234, 88, 12, 0.08), transparent 45%),
+        radial-gradient(circle at 14% 88%, rgba(165, 30, 45, 0.09), transparent 50%),
+        linear-gradient(122deg, #164E3A 0%, #1F5E47 56%, #2C4A3E 86%, #6B3238 100%);
+      border: 1.5px solid #2D6A4F;
+      border-left: 5px solid #B54854;
+      box-shadow:
+        0 12px 28px rgba(15, 81, 56, 0.16),
+        inset 0 1px 0 rgba(252, 249, 241, 0.22);
+      color: var(--ivory);
+    }
+
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(252, 249, 241, 0.03) 0px,
+          rgba(252, 249, 241, 0.03) 1px,
+          transparent 1px,
+          transparent 84px
+        ),
+        linear-gradient(
+          115deg,
+          transparent 60%,
+          rgba(252, 249, 241, 0.04) 60.5%,
+          rgba(181, 72, 84, 0.08) 72%,
+          transparent 72.5%
+        );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-banner::after {
+      content: '';
+      position: absolute;
+      right: 4%;
+      top: 50%;
+      width: 260px;
+      height: 260px;
+      transform: translateY(-50%);
+      border: 1px solid rgba(252, 249, 241, 0.10);
+      box-shadow:
+        inset 0 0 0 32px rgba(252, 249, 241, 0.02),
+        inset 0 0 0 33px rgba(252, 249, 241, 0.08);
+      background:
+        linear-gradient(to right, transparent calc(50% - 1px), rgba(252, 249, 241, 0.08) calc(50% - 1px), rgba(252, 249, 241, 0.08) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(to bottom, transparent calc(50% - 1px), rgba(252, 249, 241, 0.08) calc(50% - 1px), rgba(252, 249, 241, 0.08) calc(50% + 1px), transparent calc(50% + 1px));
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-banner > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-banner[data-sport="Futbol"] {
+      background:
+        radial-gradient(circle at 86% 24%, rgba(157, 179, 162, 0.14), transparent 45%),
+        radial-gradient(circle at 14% 88%, rgba(45, 106, 79, 0.14), transparent 50%),
+        linear-gradient(122deg, #164E3A 0%, #235D47 62%, #315B4B 100%);
+      border-left-color: #52997A;
+    }
+
+    .hero-banner[data-sport="Basketbol"] {
+      background:
+        radial-gradient(circle at 86% 24%, rgba(217, 119, 6, 0.12), transparent 45%),
+        radial-gradient(circle at 14% 88%, rgba(165, 30, 45, 0.14), transparent 50%),
+        linear-gradient(122deg, #1B4F3B 0%, #2A5244 58%, #6E3934 100%);
+      border-left-color: #C96A3B;
+    }
+
+    .hero-banner[data-sport="Tenis"] {
+      background:
+        radial-gradient(circle at 86% 24%, rgba(254, 240, 138, 0.12), transparent 45%),
+        radial-gradient(circle at 14% 88%, rgba(202, 138, 4, 0.10), transparent 50%),
+        linear-gradient(122deg, #1A4F3B 0%, #2E614C 60%, #4E6648 100%);
+      border-left-color: #C6A23B;
+    }
+
+    .hero-banner .hero-scanline {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(252, 249, 241, 0.06) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: heroSweep 10s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes heroSweep {
+      0%, 68% { transform: translateX(-100%); opacity: 0; }
+      78% { opacity: 1; }
+      100% { transform: translateX(120%); opacity: 0; }
+    }
+
+    .countdown-box {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 90% 50%, rgba(217, 119, 6, 0.16), transparent 55%),
+        linear-gradient(125deg, #0D3A2A 0%, #164E3A 58%, #3B1F26 100%);
+      border: 1.5px solid rgba(252, 249, 241, 0.42);
+      border-left: 4px solid #D97706;
+      box-shadow:
+        0 8px 20px rgba(9, 59, 40, 0.22),
+        inset 0 1px 0 rgba(252, 249, 241, 0.18);
+      color: #FCF9F1;
+    }
+
+    .countdown-box .text-\[\#E6EDE1\] {
+      color: #E6EDE1 !important;
+    }
+
+    .countdown-box .countdown-value {
+      color: #FEF08A !important;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    .countdown-box::after {
+      content: '';
+      position: absolute;
+      top: -1px;
+      right: -1px;
+      width: 8px;
+      height: 8px;
+      border-top: 1.5px solid #FEF08A;
+      border-right: 1.5px solid #FEF08A;
+      pointer-events: none;
+    }
+
+    .countdown-value {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .double-slash {
+      color: var(--pala-red);
+      font-weight: 900;
+      letter-spacing: -0.06em;
+      font-style: italic;
+      display: inline-block;
+      margin-right: 0.2rem;
+    }
+
+    .day-divider-bar {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 88% 50%, rgba(234, 88, 12, 0.14), transparent 42%),
+        radial-gradient(circle at 97% 20%, rgba(165, 30, 45, 0.16), transparent 36%),
+        repeating-linear-gradient(
+          -32deg,
+          rgba(255, 255, 255, 0.22) 0px,
+          rgba(255, 255, 255, 0.22) 1px,
+          transparent 1px,
+          transparent 22px
+        ),
+        linear-gradient(96deg, #DCEAD9 0%, #F7F1E3 46%, #FDEBD8 78%, #F4D5D9 100%);
+      border: 1.5px solid #2D6A4F;
+      border-left: 5px solid var(--pala-red);
+      box-shadow:
+        0 4px 12px rgba(15, 81, 56, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      padding: 0.65rem 0.9rem;
+    }
+
+    .day-divider-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        108deg,
+        transparent 68%,
+        rgba(21, 128, 61, 0.12) 68.5%,
+        rgba(234, 88, 12, 0.14) 84%,
+        rgba(165, 30, 45, 0.16) 100%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .day-divider-bar > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .match-card {
+      background: var(--ivory);
+      border: 1.5px solid var(--sage);
+      box-shadow: 0 4px 12px rgba(28, 26, 22, 0.06);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .match-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--pala-green);
+      box-shadow: 0 10px 22px rgba(15, 81, 56, 0.13);
+    }
+
+    .slot-base {
+      position: relative;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+      padding-right: 1.15rem !important;
+    }
+
+    .slot-futbol {
+      background: linear-gradient(155deg, var(--futbol-green) 0%, var(--futbol-green-deep) 100%);
+      color: #FFFFFF;
+    }
+    .slot-basketbol {
+      background: linear-gradient(155deg, var(--basket-orange) 0%, var(--basket-orange-deep) 100%);
+      color: #FFFFFF;
+    }
+    .slot-tenis {
+      background: linear-gradient(155deg, var(--tennis-yellow) 0%, var(--tennis-yellow-deep) 100%);
+      color: var(--ink);
+      border-bottom: 1px solid var(--tennis-border);
+    }
+
+    .premium-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .premium-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.78rem;
+      line-height: 1.1;
+    }
+
+    .badge-accent-orange {
+      background: #FFF0E5;
+      border: 1px solid #EA580C;
+      color: #9A3412;
+    }
+    .badge-accent-emerald {
+      background: var(--light-green);
+      border: 1px solid var(--pala-green);
+      color: var(--pala-green);
+    }
+    .badge-accent-red {
+      background: var(--light-red);
+      border: 1px solid var(--pala-red);
+      color: var(--pala-red);
+    }
+    .badge-accent-amber {
+      background: #FEF9C3;
+      border: 1px solid #CA8A04;
+      color: #713F12;
+    }
+    /* Gece mavisi yalnızca Gece Maçı ikon/rozet kutusunda kullanılır */
+    .badge-overnight {
+      background: linear-gradient(135deg, var(--night-navy) 0%, var(--night-navy-deep) 100%);
+      border: 1px solid #1E3A8A;
+      color: #FFFFFF;
+    }
+
+    .slot-duty-pill-light {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      color: #FFFFFF;
+    }
+    .slot-duty-pill-dark {
+      background: rgba(28, 26, 22, 0.08);
+      border: 1px solid rgba(28, 26, 22, 0.4);
+      color: var(--ink);
+    }
+
+    .hero-badge-tv {
+      background: #EA580C;
+      border: 1px solid #FDBA74;
+      color: #FFFFFF;
+    }
+    .hero-badge-stadium {
+      background: #E6EDE1;
+      border: 1px solid #9DB3A2;
+      color: #0F5138;
+    }
+
+    .stat-pill {
+      box-shadow: 0 3px 10px rgba(28, 26, 22, 0.05);
+    }
+
+    .pala-input {
+      background: #FFFFFF;
+      border: 1.5px solid var(--sage);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .pala-input:focus {
+      border-color: var(--pala-green);
+    }
+    .pala-input::placeholder {
+      color: #8A8374;
+    }
+
+    .btn-green {
+      background: var(--pala-green);
+      color: var(--ivory);
+      border: 1.5px solid var(--pala-green-deep);
+      transition: background 0.15s ease;
+    }
+    .btn-green:hover {
+      background: var(--pala-green-deep);
+    }
+
+    .btn-red {
+      background: var(--pala-red);
+      color: var(--ivory);
+      border: 1.5px solid var(--pala-red-deep);
+      transition: background 0.15s ease;
+    }
+    .btn-red:hover {
+      background: var(--pala-red-deep);
+    }
+
+    .btn-ivory {
+      background: var(--ivory);
+      color: var(--ink);
+      border: 1.5px solid var(--sage);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ivory:hover {
+      background: var(--cream);
+      border-color: var(--pala-green);
+    }
+
+    .ui-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.1em;
+      height: 1.1em;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .toast-enter { animation: toastIn 0.22s ease-out forwards; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .hero-banner { padding: 1rem; }
+      .match-card { flex-direction: column; }
+      .match-card > div:first-child {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 0.65rem 1.2rem 0.65rem 0.9rem;
+        clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+      }
+      .premium-badge, .premium-chip { font-size: 0.68rem; }
+      button, [role="button"], input, select, textarea { min-height: 40px; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <header class="pala-header sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img
+          src="./logo.png"
+          alt="PALA Bugün Nerede Logo"
+          class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 border-2 border-[#0F5138] bg-[#FCF9F1] object-contain p-0.5"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <svg class="hidden w-10 h-10 sm:w-11 sm:h-11 shrink-0 border-2 border-[#0F5138] bg-[#0F5138] p-1" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="15" fill="none" stroke="#FCF9F1" stroke-width="1.4" opacity="0.55" />
+          <circle cx="20" cy="20" r="9.5" fill="none" stroke="#FCF9F1" stroke-width="1.2" opacity="0.8" />
+          <polygon points="20,9 22.9,16.6 31,17.2 24.8,22.4 26.8,30.3 20,26 13.2,30.3 15.2,22.4 9,17.2 17.1,16.6" fill="#FCF9F1" />
+        </svg>
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <div class="flex flex-col leading-tight min-w-0">
+            <span class="font-display text-sm sm:text-lg font-black tracking-wide text-[#0F5138] uppercase truncate">PALA BUGÜN NEREDE?</span>
+          </div>
+          <span id="roleBadge" class="premium-badge text-[10px] badge-accent-emerald">
+            <span class="ui-icon">👤</span><span>MİSAFİR</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+        <button id="btnTransferPhone" type="button" class="premium-chip btn-ivory text-[11px] sm:text-xs font-bold cursor-pointer justify-center">
+          <span class="ui-icon">📱</span><span class="truncate">Telefona Aktar</span>
+        </button>
+        <button id="btnSnapshotDownload" type="button" class="premium-chip btn-ivory text-[11px] sm:text-xs font-bold cursor-pointer justify-center">
+          <span class="ui-icon">🖼️</span><span class="truncate">Programı Kaydet</span>
+        </button>
+        <button id="btnOpenAdminModal" type="button" class="hidden premium-chip btn-red text-[11px] sm:text-xs font-extrabold cursor-pointer justify-center">
+          <span>🛠️</span><span>Admin Paneli</span>
+        </button>
+        <button id="btnAdminToggle" type="button" class="col-span-2 sm:col-span-1 premium-chip btn-green text-[11px] sm:text-xs font-extrabold cursor-pointer justify-center">
+          <span id="adminBtnIcon">🔒</span><span id="adminBtnLabel">Admin Giriş</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="captureRoot" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+    <section class="hero-banner p-4 sm:p-6">
+      <div class="hero-scanline" aria-hidden="true"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="premium-badge text-[10px] sm:text-[11px] bg-[#A51E2D] text-[#FCF9F1] border border-[#FCF9F1]/30">
+            <span class="ui-icon">⚡</span><span>SIRADAKİ MAÇ</span>
+          </span>
+          <span id="nextMatchDuty" class="premium-badge text-[10px] sm:text-[11px] hero-badge-tv">
+            <span class="ui-icon">📺</span><span>TV Game</span>
+          </span>
+        </div>
+        <div class="countdown-box px-3.5 py-2 w-full sm:w-auto inline-flex items-center justify-between sm:justify-center gap-2.5 whitespace-nowrap">
+          <span class="text-[10.5px] font-extrabold tracking-[0.14em] uppercase text-[#E6EDE1] inline-flex items-center gap-1.5"><span>⏳</span><span>Kalan Süre:</span></span>
+          <span id="nextMatchCountdown" class="countdown-value text-sm sm:text-base font-black font-mono text-[#FEF08A] tracking-widest">00:00:00</span>
+        </div>
+      </div>
+
+      <div id="nextMatchTitle" class="font-display flex flex-wrap items-center gap-2.5 text-lg sm:text-3xl font-black text-[#FCF9F1] tracking-tight mb-3.5 break-words">
+        Basket Club Roma SPQR vs Basquet Manresa
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="nextMatchTime" class="premium-chip bg-[#093B28]/80 border border-[#FCF9F1]/25 text-[#FCF9F1] font-semibold">
+          <span class="ui-icon">🕒</span><span>22.12.2026 23:00</span>
+        </span>
+        <span id="nextMatchVenue" class="premium-chip font-semibold bg-[#FCF9F1] border border-[#9DB3A2] text-[#0F5138]">
+          <span class="ui-icon">📍</span><span>Palazzetto dello Sport Roma</span>
+        </span>
+        <span id="nextMatchOvernight" class="hidden premium-badge badge-overnight font-bold">
+      <div id="nextMatchOvernight" class="hidden premium-badge badge-overnight font-bold">
+        <span class="ui-icon">🌙</span><span>Gece Maçı</span>
+      </div>
+    </section>
+
+    <section class="glass-panel period-toolbar-panel p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="grid grid-cols-3 sm:inline-flex p-1 bg-[#F3ECDD] border border-[#9DB3A2] w-full lg:w-auto gap-1">
+        <button data-view="day" class="view-btn px-3 sm:px-4 py-2 text-xs font-extrabold text-[#1C1A16] hover:bg-[#E6EDE1] cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>📆</span><span>Günlük</span>
+        </button>
+        <button data-view="week" class="view-btn px-3 sm:px-4 py-2 text-xs font-extrabold bg-[#A51E2D] text-[#FCF9F1] cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>🗓️</span><span>Haftalık</span>
+        </button>
+        <button data-view="month" class="view-btn px-3 sm:px-4 py-2 text-xs font-extrabold text-[#1C1A16] hover:bg-[#E6EDE1] cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>🗃️</span><span>Aylık</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto justify-between lg:justify-end">
+        <div class="grid grid-cols-3 sm:flex items-center gap-1.5">
+          <button id="btnPrevPeriod" type="button" class="btn-ivory px-3 py-2 text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1">
+            <span>◀</span><span>Önceki</span>
+          </button>
+          <button id="btnToday" type="button" class="btn-green px-3.5 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-1">
+            <span>📍</span><span>Bugün</span>
+          </button>
+          <button id="btnNextPeriod" type="button" class="btn-ivory px-3 py-2 text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1">
+            <span>Sonraki</span><span>▶</span>
+          </button>
+        </div>
+        <span id="periodLabel" class="font-display text-sm sm:text-base font-black text-[#0F5138] text-center sm:text-left sm:ml-2">21 Aralık 2026 – 27 Aralık 2026</span>
+      </div>
+    </section>
+
+    <section class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+        <span class="stat-pill duty-stat-pill px-3.5 py-2 font-bold inline-flex items-center justify-between sm:justify-start gap-2">
+          <span>📺 TV Game</span><strong id="statTv" class="text-[#1C1A16] font-black text-sm">0</strong>
+        </span>
+        <span class="stat-pill duty-stat-pill px-3.5 py-2 font-bold inline-flex items-center justify-between sm:justify-start gap-2">
+          <span>🏟️ Stadyum</span><strong id="statStadium" class="text-[#1C1A16] font-black text-sm">0</strong>
+        </span>
+      </div>
+      <div class="stat-pill total-stat-pill w-full sm:w-auto px-4 py-2 border-2 border-[#0F5138] font-bold inline-flex items-center justify-between sm:justify-start gap-2">
+        <span>📊 Toplam Maç</span><span id="statWeeklyTotal" class="text-[#A51E2D] font-black text-sm">0</span>
+      </div>
+    </section>
+
+    <section id="calendarContainer" class="space-y-4"></section>
+  </main>
+
+  <div id="adminModal" class="fixed inset-0 z-40 hidden bg-[#1C1A16]/75 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="glass-panel max-w-4xl w-full p-4 sm:p-6 space-y-5 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D] max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b-2 border-[#9DB3A2] pb-3">
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-black text-[#0F5138] inline-flex items-center gap-2">
+            <span class="double-slash">//</span><span>Admin Yönetim Paneli</span>
+          </h2>
+          <p class="text-xs text-[#625C4F] mt-0.5">Ekran görüntüsü ile ayrıştırma, manuel maç ekleme, kurs kontrolü, Supabase ve JSON yedekleme</p>
+        </div>
+        <button data-close="adminModal" class="btn-ivory px-2.5 py-1 text-base font-black text-[#1C1A16] cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <button id="btnOpenScreenshotAdd" type="button" class="btn-green px-4 py-3 text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>🖼️</span><span>Ekran Görüntüsü ile Ekle</span>
+        </button>
+        <button id="btnOpenExcelImport" type="button" class="btn-green px-4 py-3 text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>📊</span><span>Excel'den Aktar (.xls/.xlsx)</span>
+        </button>
+        <input id="excelFileInput" type="file" accept=".xls,.xlsx,.csv" class="hidden" />
+        <button id="btnOpenAddModal" type="button" class="btn-red px-4 py-3 text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>🤖</span><span>Maç Ekleme Robotu</span>
+        </button>
+        <button id="btnToggleTennisEnded" type="button" class="px-4 py-3 text-xs font-extrabold bg-[#FEF08A] hover:bg-[#FDE047] text-[#1C1A16] border border-[#CA8A04] cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span id="tennisBtnIcon">⏸️</span><span id="tennisBtnLabel">Kurs Bitti (Yeni Kayıt Kes)</span>
+        </button>
+        <button id="btnOpenIncompleteDaysModal" type="button" class="px-4 py-3 text-xs font-extrabold bg-[#FEF9C3] hover:bg-[#FEF08A] text-[#713F12] border border-[#CA8A04] cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>📝</span><span>Maçların Tamamı Yazılmadı</span>
+        </button>
+        <button id="btnSyncSupabase" type="button" class="px-4 py-3 text-xs font-bold bg-[#E6EDE1] hover:bg-[#D5E1CE] text-[#0F5138] border border-[#0F5138] cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>☁️</span><span>Supabase Senkronize Et</span>
+        </button>
+        <button id="btnExportJson" type="button" class="btn-ivory px-4 py-3 text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>⬇️</span><span>JSON Yedek</span>
+        </button>
+        <label class="btn-ivory px-4 py-3 text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>⬆️</span><span>JSON Yükle</span>
+          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+
+      <div class="bg-[#F3ECDD] border border-[#9DB3A2] p-4 space-y-3">
+        <div class="text-xs font-extrabold text-[#0F5138] uppercase tracking-wider inline-flex items-center gap-1.5">
+          <span class="double-slash">//</span><span>Tekli Maç Ekle</span>
+        </div>
+        <form id="manualMatchForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <input id="mDate" type="date" value="2026-12-22" required aria-label="Maç Tarihi" class="pala-input px-3 py-2.5 text-xs" />
+          <input id="mTime" type="time" value="21:00" required aria-label="Maç Saati" class="pala-input px-3 py-2.5 text-xs" />
+          <select id="mDuty" aria-label="Görev Tipi" class="pala-input px-3 py-2.5 text-xs font-semibold">
+            <option value="TV Game">📺 TV Game</option>
+            <option value="Stadyum">🏟️ Stadyum</option>
+          </select>
+          <select id="mSport" aria-label="Branş" class="pala-input px-3 py-2.5 text-xs font-semibold">
+            <option value="Futbol">Futbol (Yeşil)</option>
+            <option value="Basketbol">Basketbol (Turuncu)</option>
+            <option value="Tenis">Tenis (Açık Sarı)</option>
+          </select>
+          <input id="mHome" type="text" placeholder="Competitor 1" required class="pala-input px-3 py-2.5 text-xs" />
+          <input id="mAway" type="text" placeholder="Competitor 2" class="pala-input px-3 py-2.5 text-xs" />
+          <input id="mVenue" type="text" placeholder="Venue (Stadyum / Salon)" required class="pala-input px-3 py-2.5 text-xs" />
+          <button type="submit" class="btn-green px-4 py-2.5 text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-1.5">
+            <span>➕</span><span>Takvime Ekle</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="btnResetDemoData" type="button" class="badge-accent-red px-3.5 py-2 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+          <span>♻️</span><span>Varsayılana Dön</span>
+        </button>
+        <button data-close="adminModal" class="btn-ivory px-4 py-2 text-xs font-bold cursor-pointer inline-flex items-center gap-1">
+          <span>✖️</span><span>Kapat</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maçların Tamamı Yazılmadı Gün Seçim Modalı -->
+  <div id="incompleteDaysModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel max-w-lg w-full p-5 space-y-4 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D] max-h-[88vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-[#9DB3A2] pb-2.5">
+        <div>
+          <h3 class="font-display text-base font-black text-[#0F5138] inline-flex items-center gap-1.5">
+            <span class="double-slash">//</span><span>Maçların Tamamı Yazılmadı</span>
+          </h3>
+          <p class="text-[11px] text-[#625C4F] mt-0.5">Maç yazılan günleri seçin; gün barının içinde <strong>"Maçların tamamı yazılmadı."</strong> notu olarak eklensin.</p>
+        </div>
+        <button data-close="incompleteDaysModal" class="btn-ivory px-2 py-0.5 text-sm font-black cursor-pointer">✕</button>
+      </div>
+      <div id="incompleteDaysList" class="space-y-2"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#9DB3A2]">
+        <button data-close="incompleteDaysModal" class="btn-ivory px-4 py-2 text-xs font-bold cursor-pointer">İptal</button>
+        <button id="btnSaveIncompleteDays" type="button" class="btn-green px-4 py-2 text-xs font-extrabold cursor-pointer">💾 Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="addBatchModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/75 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="glass-panel max-w-6xl w-full p-4 sm:p-6 space-y-4 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D] max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b-2 border-[#9DB3A2] pb-3">
+        <div>
+          <h3 class="font-display text-lg font-black text-[#0F5138] inline-flex items-center gap-1.5">
+            <span class="double-slash">//</span><span>Maç Ekleme Robotu</span>
+          </h3>
+          <p class="text-[11px] text-[#625C4F] mt-0.5">Yalnızca <strong>Game Start Time</strong> · <strong>Competitor 1</strong> · <strong>Competitor 2</strong> · <strong>Venue</strong> ayrıştırılır (bayrak, lig, ID atlanır; satır bazında elle düzeltilebilir)</p>
+        </div>
+        <button data-close="addBatchModal" class="btn-ivory px-2.5 py-1 text-base font-black cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-3.5 bg-[#E6EDE1] border border-[#0F5138] flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <div class="text-xs sm:text-sm font-black text-[#0F5138]">❓ İlk Adım: Varsayılan görev türünü seçin</div>
+          <div class="text-[11px] text-[#625C4F]">Yeni ayrıştırılan tüm satırlara uygulanır; tablo içinden satır bazında değiştirilebilir.</div>
+        </div>
+        <div class="inline-flex border-2 border-[#0F5138] bg-[#FCF9F1]">
+          <button id="robotDutyTv" type="button" class="px-4 py-2 text-xs font-extrabold bg-[#EA580C] text-white cursor-pointer inline-flex items-center gap-1.5">
+            <span>📺</span><span>TV Game</span>
+          </button>
+          <button id="robotDutyStadium" type="button" class="px-4 py-2 text-xs font-extrabold text-[#1C1A16] hover:bg-[#F3ECDD] cursor-pointer inline-flex items-center gap-1.5">
+            <span>🏟️</span><span>Stadyum</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div class="flex flex-col gap-2">
+          <label class="border-2 border-dashed border-[#0F5138] bg-[#FCF9F1] hover:bg-[#E6EDE1] p-4 flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer transition flex-1">
+            <span class="text-2xl">🖼️</span>
+            <span class="text-xs font-extrabold text-[#0F5138]">Tablo Görseli Yükle</span>
+            <span class="text-[10px] text-[#625C4F]">API anahtarı varsa doğrudan Gemini Vision AI, yoksa Tesseract.js OCR çalışır</span>
+            <span id="robotImageBadge" class="hidden mt-1 px-2 py-0.5 text-[10px] font-bold bg-[#E6EDE1] border border-[#0F5138] text-[#0F5138]"></span>
+            <input id="robotImageInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="btnRobotExcelUpload" type="button" class="btn-green px-3 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-1.5">
+            <span>📊</span><span>Excel'den Aktar (.xls/.xlsx)</span>
+          </button>
+        </div>
+
+        <div class="lg:col-span-2 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="robotApiKey" class="text-[11px] font-bold text-[#1C1A16] inline-flex items-center gap-1">
+              <span>✨</span><span>Gemini API Anahtarı (İsteğe bağlı AI doğrulama)</span>
+            </label>
+            <input id="robotApiKey" type="password" placeholder="AIza... (Opsiyonel)" class="pala-input w-full sm:w-72 px-3 py-1.5 text-xs font-mono" />
+          </div>
+          <textarea id="robotRawInput" rows="5" placeholder="Görsel yükleyin veya tablo satırlarını (Game Start Time | Competitor 1 | Competitor 2 | Venue) buraya yapıştırın..." class="pala-input w-full px-3 py-2 text-xs font-mono leading-relaxed"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="robotStatus" class="text-[11px] font-bold text-[#0F5138]">✅ Hazır. Görsel yükleyin veya satırları ayrıştırın.</div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnRobotParse" type="button" class="btn-green px-3.5 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+                <span>🔍</span><span>Ayrıştır &amp; Doldur</span>
+              </button>
+              <button id="btnRobotAiComplete" type="button" class="btn-red px-3.5 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+                <span>✨</span><span>AI ile Tamamla</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border-2 border-[#0F5138] bg-[#FCF9F1]">
+        <table class="w-full min-w-[820px] text-left text-[11px] border-collapse">
+          <thead class="bg-[#0F5138] text-[#FCF9F1] uppercase tracking-wider">
+            <tr>
+              <th class="p-2.5 w-14">☑️ Seç</th>
+              <th class="p-2.5 w-28">🎛️ Görev</th>
+              <th class="p-2.5 w-36">🕒 Maç Günü &amp; Saati</th>
+              <th class="p-2.5">Maçın Adı</th>
+              <th class="p-2.5 w-52">📍 Venue</th>
+              <th class="p-2.5 w-28">🔁 Durum</th>
+              <th class="p-2.5 w-32 text-center">➕ İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="robotRowsBody" class="divide-y divide-[#9DB3A2] bg-[#FCF9F1]"></tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2">
+        <button data-close="addBatchModal" class="btn-ivory px-4 py-2 text-xs font-bold cursor-pointer inline-flex items-center gap-1"><span>✖️</span><span>Kapat</span></button>
+        <button id="btnRobotAddSelected" type="button" class="btn-green px-4 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+          <span>➕</span><span>Seçilen Maçları Ekle</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Robot Satırı Elle Düzeltme Modalı -->
+  <div id="robotEditModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full p-5 space-y-3.5 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D]">
+      <div class="flex items-center justify-between border-b border-[#9DB3A2] pb-2">
+        <h3 class="font-display text-base font-black text-[#0F5138]">✏️ Ayrıştırılan Satırı Düzenle</h3>
+        <button data-close="robotEditModal" class="btn-ivory px-2 py-0.5 text-sm font-black cursor-pointer">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <input id="reDate" type="date" class="pala-input px-3 py-2 text-xs" />
+        <input id="reTime" type="time" class="pala-input px-3 py-2 text-xs" />
+      </div>
+      <input id="reHome" type="text" placeholder="Competitor 1" class="pala-input w-full px-3 py-2 text-xs" />
+      <input id="reAway" type="text" placeholder="Competitor 2" class="pala-input w-full px-3 py-2 text-xs" />
+      <input id="reVenue" type="text" placeholder="Venue" class="pala-input w-full px-3 py-2 text-xs" />
+      <select id="reSport" class="pala-input w-full px-3 py-2 text-xs font-semibold">
+        <option value="Futbol">Futbol</option>
+        <option value="Basketbol">Basketbol</option>
+        <option value="Tenis">Tenis</option>
+      </select>
+      <div class="flex justify-end gap-2 pt-1">
+        <button data-close="robotEditModal" class="btn-ivory px-4 py-2 text-xs font-bold cursor-pointer">İptal</button>
+        <button id="btnSaveRobotEdit" type="button" class="btn-green px-4 py-2 text-xs font-extrabold cursor-pointer">💾 Uygula</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="phoneModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full p-5 space-y-3.5 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D]">
+      <div class="flex items-center justify-between border-b border-[#9DB3A2] pb-2">
+        <h3 class="font-display text-base font-black text-[#0F5138] inline-flex items-center gap-1.5"><span>📱</span><span>Telefona Aktar</span></h3>
+        <button data-close="phoneModal" class="btn-ivory px-2 py-0.5 text-sm font-black cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-[#625C4F]">Güncel takvim özetini panoya kopyalayabilir veya telefon takvimine indirebilirsiniz.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnOpenAndroidCalendarPopup" type="button" class="btn-green px-3 py-2.5 text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>🤖</span><span>Android Takvim</span>
+        </button>
+        <button id="btnOpenIphoneCalendarPopup" type="button" class="btn-red px-3 py-2.5 text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span></span><span>iPhone Takvim</span>
+        </button>
+      </div>
+      <textarea id="phoneSummaryText" rows="8" readonly class="pala-input w-full px-3 py-2 text-xs font-mono"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btnCopyPhoneText" type="button" class="btn-green px-4 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5"><span>📋</span><span>Metni Kopyala</span></button>
+        <button data-close="phoneModal" class="btn-ivory px-4 py-2 text-xs font-bold cursor-pointer inline-flex items-center gap-1"><span>✖️</span><span>Kapat</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Android Takvim Popup -->
+  <div id="androidCalendarModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel max-w-sm w-full p-5 space-y-3.5 border-2 border-[#0F5138] border-t-4 border-t-[#0F5138]">
+      <div class="flex items-center justify-between border-b border-[#9DB3A2] pb-2">
+        <h3 class="font-display text-base font-black text-[#0F5138] inline-flex items-center gap-1.5"><span>🤖</span><span>Android Takvimine Aktar</span></h3>
+        <button data-close="androidCalendarModal" class="btn-ivory px-2 py-0.5 text-sm font-black cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-[#625C4F]">Seçili dönemdeki maçlar <strong>.ics</strong> dosyası olarak iner; Google Takvim veya cihaz takviminizle açabilirsiniz.</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button data-close="androidCalendarModal" class="btn-ivory px-4 py-2 text-xs font-bold cursor-pointer">Kapat</button>
+        <button id="btnDownloadAndroidIcs" type="button" class="btn-green px-4 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5"><span>⬇️</span><span>Takvime İndir (.ics)</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iPhone Takvim Popup -->
+  <div id="iphoneCalendarModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel max-w-sm w-full p-5 space-y-3.5 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D]">
+      <div class="flex items-center justify-between border-b border-[#9DB3A2] pb-2">
+        <h3 class="font-display text-base font-black text-[#0F5138] inline-flex items-center gap-1.5"><span></span><span>iPhone Takvimine Aktar</span></h3>
+        <button data-close="iphoneCalendarModal" class="btn-ivory px-2 py-0.5 text-sm font-black cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-[#625C4F]">Seçili dönemdeki maçlar <strong>.ics</strong> dosyası olarak iner; Safari'de açıp <strong>Tümünü Ekle</strong> ile iPhone Takvim'e ekleyebilirsiniz.</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button data-close="iphoneCalendarModal" class="btn-ivory px-4 py-2 text-xs font-bold cursor-pointer">Kapat</button>
+        <button id="btnDownloadIphoneIcs" type="button" class="btn-red px-4 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5"><span>⬇️</span><span>Takvime İndir (.ics)</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PNG Dönem Seçim Popup'ı -->
+  <div id="snapshotPeriodModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel max-w-sm w-full p-5 space-y-4 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D]">
+      <div class="flex items-center justify-between border-b border-[#9DB3A2] pb-2.5">
+        <h3 class="font-display text-base font-black text-[#0F5138] inline-flex items-center gap-1.5">
+          <span class="double-slash">//</span><span>PNG Poster Dönemi</span>
+        </h3>
+        <button data-close="snapshotPeriodModal" class="btn-ivory px-2 py-0.5 text-sm font-black cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-[#625C4F]">İndirmek istediğiniz poster dönemini seçin:</p>
+      <div class="grid grid-cols-1 gap-2">
+        <button type="button" data-snapshot-period="day" class="btn-ivory px-4 py-3 text-xs font-extrabold cursor-pointer text-left flex items-center justify-between">
+          <span>📆 Günlük Poster</span><span>▶</span>
+        </button>
+        <button type="button" data-snapshot-period="week" class="btn-green px-4 py-3 text-xs font-extrabold cursor-pointer text-left flex items-center justify-between">
+          <span>🗓️ Haftalık Poster</span><span>▶</span>
+        </button>
+        <button type="button" data-snapshot-period="month" class="btn-ivory px-4 py-3 text-xs font-extrabold cursor-pointer text-left flex items-center justify-between">
+          <span>🗃️ Aylık Poster</span><span>▶</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="snapshotModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="glass-panel max-w-4xl w-full p-4 sm:p-5 space-y-3.5 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D] max-h-[92vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 border-b-2 border-[#9DB3A2] pb-3 shrink-0">
+        <div>
+          <h3 class="font-display text-base font-black text-[#0F5138] inline-flex items-center gap-1.5">
+            <span class="double-slash">//</span><span>PNG Poster Önizleme</span>
+          </h3>
+          <p id="snapshotPeriodSubtitle" class="text-[11px] text-[#625C4F] mt-0.5">Mobil uyumlu önizleme · İsterseniz aşağıdaki butonla indirebilirsiniz</p>
+        </div>
+        <button data-close="snapshotModal" class="btn-ivory px-2.5 py-1 text-base font-black cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-auto border border-[#9DB3A2] bg-[#F3ECDD] p-3 flex items-start justify-center min-h-[180px]">
+        <div id="snapshotLoading" class="py-10 text-xs font-bold text-[#0F5138] inline-flex items-center gap-2">
+          <span>⏳</span><span>Önizleme hazırlanıyor...</span>
+        </div>
+        <img id="snapshotPreviewImg" alt="PALA Bugün Nerede PNG Önizleme" class="hidden w-full h-auto max-w-full border border-[#0F5138] shadow-xl object-contain" />
+      </div>
+
+      <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 pt-1 shrink-0">
+        <button data-close="snapshotModal" type="button" class="btn-ivory w-full sm:w-auto px-4 py-2.5 text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>✖️</span><span>Kapat</span>
+        </button>
+        <button id="btnConfirmSnapshotDownload" type="button" disabled class="btn-green w-full sm:w-auto px-4 py-2.5 text-xs font-extrabold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>⬇️</span><span>PNG İndir</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel max-w-sm w-full p-5 space-y-3.5 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D]">
+      <div class="flex items-center justify-between border-b border-[#9DB3A2] pb-2">
+        <h3 class="font-display text-base font-black text-[#0F5138] inline-flex items-center gap-1.5"><span>🔐</span><span>Admin PIN Girişi</span></h3>
+        <button data-close="pinModal" class="btn-ivory px-2 py-0.5 text-sm font-black cursor-pointer">✕</button>
+      </div>
+      <input id="pinInput" type="password" placeholder="Admin şifresi" class="pala-input w-full px-3 py-2.5 text-sm font-semibold" />
+      <div class="flex justify-end gap-2">
+        <button data-close="pinModal" class="btn-ivory px-4 py-2 text-xs font-bold cursor-pointer inline-flex items-center gap-1"><span>✖️</span><span>İptal</span></button>
+        <button id="btnConfirmPin" type="button" class="btn-green px-4 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1"><span>🔓</span><span>Giriş</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="matchDetailModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel max-w-lg w-full p-5 space-y-4 border-2 border-[#0F5138] border-l-[6px] border-l-[#A51E2D] relative">
+      <div class="flex items-start justify-between gap-3 border-b border-[#9DB3A2] pb-2.5">
+        <div id="detailMetaLine" class="text-[11px] font-black tracking-wider uppercase text-[#A51E2D]">
+          TV GAME
+        </div>
+        <button data-close="matchDetailModal" class="btn-ivory px-2 py-0.5 text-sm font-black cursor-pointer">✕</button>
+      </div>
+      <div id="detailTeams" class="font-display flex flex-wrap items-center gap-2.5 text-xl sm:text-2xl font-black text-[#1C1A16]"></div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="detailDateTime" class="px-3 py-1.5 bg-[#E6EDE1] border border-[#0F5138] text-[#0F5138] font-bold inline-flex items-center gap-1.5"></span>
+        <span id="detailOvernightBadge" class="hidden badge-overnight px-2.5 py-1.5 text-xs font-bold inline-flex items-center gap-1"><span>🌙</span><span>Gece Maçı</span></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="detailVenue" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold"></span>
+        <span id="detailNoteBadge" class="hidden badge-accent-amber inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold"></span>
+      </div>
+      <div id="detailExternalLinks" class="flex flex-wrap items-center gap-2 pt-1"></div>
+      <div id="detailAdminNoteBox" class="hidden space-y-2.5 pt-3 border-t-2 border-[#9DB3A2]">
+        <label class="flex items-center gap-2 text-xs font-extrabold text-[#0F5138] cursor-pointer">
+          <input id="detailCompletedCheckbox" type="checkbox" class="w-4 h-4 accent-[#0F5138]" />
+          <span>✅ Tamamlandı olarak işaretle</span>
+        </label>
+        <input id="detailNoteInput" type="text" placeholder="Maç sonu notu..." class="pala-input w-full px-3 py-2 text-xs" />
+        <button id="btnSaveMatchDetail" type="button" class="btn-green px-3.5 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+          <span>💾</span><span>Kaydet</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = "https://dxcbrfynfhevyitksohs.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_r8AVcOUuq8uVioFMzCvUBw_rKzyLQL5";
+      const SUPABASE_TABLE = "pala_fixtures";
+      const SUPABASE_STATES_TABLE = "pala_day_states";
+
+      const STORAGE_KEY = 'pala_bugun_nerede_matches_v5';
+      const EMPTY_DAY_KEY = 'pala_bugun_nerede_empty_days_v1';
+      const INCOMPLETE_DAY_KEY = 'pala_bugun_nerede_incomplete_days_v1';
+      const TENNIS_ENDED_KEY = 'pala_bugun_nerede_tennis_course_ended_v1';
+      const ROBOT_KEY_STORAGE = 'pala_bugun_nerede_robot_gemini_key';
+      const ADMIN_PIN = '1912ksk';
+      const FIXED_TODAY_STR = '2026-12-22';
+
+      const MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+      const DAYS_TR = ['PAZAR','PAZARTESİ','SALI','ÇARŞAMBA','PERŞEMBE','CUMA','CUMARTESİ'];
+
+      const TEAM_COLORS = {
+        'atlanta hawks': ['#e03a3e', '#c1d32f'],
+        'boston celtics': ['#007a33', '#ba9653'],
+        'brooklyn nets': ['#000000', '#ffffff'],
+        'charlotte hornets': ['#1d1160', '#00788c'],
+        'chicago bulls': ['#ce1141', '#000000'],
+        'cleveland cavaliers': ['#860038', '#fdbb30'],
+        'dallas mavericks': ['#00538c', '#002b5e'],
+        'denver nuggets': ['#0e2240', '#fec524'],
+        'detroit pistons': ['#c8102e', '#1d42ba'],
+        'golden state warriors': ['#1d428a', '#ffc72c'],
+        'houston rockets': ['#ce1141', '#000000'],
+        'indiana pacers': ['#002d62', '#fdbb30'],
+        'la clippers': ['#c8102e', '#1d428a'],
+        'los angeles clippers': ['#c8102e', '#1d428a'],
+        'la lakers': ['#552583', '#fdb927'],
+        'los angeles lakers': ['#552583', '#fdb927'],
+        'memphis grizzlies': ['#5d76a9', '#12173f'],
+        'miami heat': ['#98002e', '#f9a01b'],
+        'milwaukee bucks': ['#00471b', '#eee1c6'],
+        'minnesota timberwolves': ['#0c2340', '#78be20'],
+        'new orleans pelicans': ['#0c2340', '#c8102e'],
+        'new york knicks': ['#006bb6', '#f58426'],
+        'oklahoma city thunder': ['#007ac1', '#ef3b24'],
+        'orlando magic': ['#0077c0', '#c4ced4'],
+        'philadelphia 76ers': ['#006bb6', '#ed174c'],
+        'phoenix suns': ['#1d1160', '#e56020'],
+        'portland trail blazers': ['#e03a3e', '#000000'],
+        'sacramento kings': ['#5a2d81', '#63727a'],
+        'san antonio spurs': ['#c4ced4', '#000000'],
+        'toronto raptors': ['#ce1141', '#000000'],
+        'utah jazz': ['#002b5c', '#f9a01b'],
+        'washington wizards': ['#002b5c', '#e31837'],
+        'anadolu efes': ['#002f6c', '#e30613'],
+        'fenerbahce beko': ['#00205b', '#ffed00'],
+        'real madrid': ['#ffffff', '#febe10'],
+        'fc barcelona': ['#004d98', '#a50044'],
+        'barcelona': ['#004d98', '#a50044'],
+        'basket club roma spqr': ['#8b1e24', '#f2a900'],
+        'basquet manresa': ['#e30613', '#111111'],
+        'cb 1939 canarias': ['#0055a5', '#facc15'],
+        'skyliners frankfurt': ['#0038a8', '#ffffff'],
+        'galatasaray': ['#a90432', '#fdb912'],
+        'fenerbahce': ['#00205b', '#ffed00'],
+        'besiktas': ['#000000', '#ffffff'],
+        'trabzonspor': ['#632133', '#38bdf8'],
+        'goztepe': ['#ffd100', '#c8102e'],
+        'goztepe izmir as': ['#ffd100', '#c8102e'],
+        'goztepe izmir as u19': ['#ffd100', '#c8102e'],
+        'goztepe u19': ['#ffd100', '#c8102e'],
+        'bodrum fk': ['#15803d', '#ffffff'],
+        'istanbulspor': ['#facc15', '#000000'],
+        'boluspor': ['#dc2626', '#ffffff'],
+        'manisa fk': ['#111111', '#ffffff'],
+        'corum fk': ['#7f1d1d', '#000000'],
+        'sariyer': ['#0055a5', '#ffffff'],
+        'fenerbahce sk': ['#00205b', '#ffed00'],
+        'fc barcelona basquet': ['#004d98', '#a50044'],
+        'as monaco basket': ['#d71920', '#ffffff'],
+        'panathinaikos bc': ['#006838', '#ffffff'],
+        'olympiakos piraeus bc': ['#d31f26', '#ffffff'],
+        'hapoel tel aviv bc': ['#d31f26', '#111111'],
+        'bc dubai': ['#111111', '#c9a227'],
+        'saski baskonia': ['#003882', '#d71920'],
+        'cb san pablo burgos': ['#0054a6', '#e30613'],
+        'london lions': ['#111111', '#ffffff'],
+        'niners chemnitz': ['#f47920', '#111111'],
+        'goztepe izmir': ['#ffd100', '#c8102e'],
+        'bandirmaspor': ['#8b1e24', '#ffffff'],
+        'galatasaray mct technic': ['#a90432', '#fdb912'],
+        'besiktas gain': ['#000000', '#ffffff'],
+        'karsiyaka': ['#c8102e', '#006837'],
+        'pınar karsiyaka': ['#c8102e', '#006837'],
+        'tofas': ['#0054a6', '#ffffff'],
+        'turk telekom': ['#0057b8', '#f58220'],
+        'bahcesehir koleji': ['#0033a0', '#00a8e8'],
+        'darussafaka': ['#007a3d', '#ffffff'],
+        'bursaspor': ['#006837', '#ffffff'],
+        'merkezefendi denizli basket': ['#5e2d91', '#00a651'],
+        'petkim spor': ['#004b8d', '#f7941d'],
+        'buyukcekmece basketbol': ['#003399', '#e30613'],
+        'espor': ['#111111', '#e30613'],
+        'real madrid baloncesto': ['#ffffff', '#522d80'],
+        'valencia basket': ['#f36f21', '#111111'],
+        'unicaja malaga': ['#006837', '#8cc63f'],
+        'joventut badalona': ['#00843d', '#111111'],
+        'cb breogan': ['#0055a5', '#ffffff'],
+        'ucam murcia': ['#c8102e', '#111111'],
+        'gran canaria': ['#ffd100', '#004b8d'],
+        'bilbao basket': ['#111111', '#e30613'],
+        'basquet girona': ['#e30613', '#ffd100'],
+        'morabanc andorra': ['#d50032', '#ffed00'],
+        'coviran granada': ['#c8102e', '#ffffff'],
+        'casademont zaragoza': ['#d50032', '#f9a01b'],
+        'partizan mozzo bet': ['#111111', '#ffffff'],
+        'crvena zvezda meridianbet': ['#e30613', '#ffffff'],
+        'virtus segafredo bologna': ['#111111', '#ffffff'],
+        'ea7 emporio armani milano': ['#e30613', '#111111'],
+        'zalgiris kaunas': ['#006837', '#ffffff'],
+        'maccabi playtika tel aviv': ['#ffd100', '#004b8d'],
+        'bayern munich basketball': ['#dc052d', '#0066b2'],
+        'alba berlin': ['#f9d616', '#000000'],
+        'paris basketball': ['#111111', '#e30613'],
+        'ldlc asvel villeurbanne': ['#111111', '#ffffff'],
+        'monaco': ['#d71920', '#ffffff'],
+        'baskonia': ['#003882', '#d71920'],
+        'baxi manresa': ['#e30613', '#111111'],
+        'besiktas jk': ['#000000', '#ffffff'],
+        'konyaspor': ['#008000', '#ffffff'],
+        'samsunspor': ['#e30613', '#ffffff'],
+        'kayserispor': ['#e30613', '#f9d616'],
+        'alanyaspor': ['#ff6600', '#008000'],
+        'antalyaspor': ['#e30613', '#ffffff'],
+        'rizespor': ['#006837', '#004b8d'],
+        'gaziantep fk': ['#c8102e', '#111111'],
+        'kasimpasa': ['#003399', '#ffffff'],
+        'eyupspor': ['#6a1b9a', '#f9d616'],
+        'hatayspor': ['#7f1d1d', '#ffffff'],
+        'ankargucu': ['#f9d616', '#003399'],
+        'genclerbirligi': ['#c8102e', '#111111'],
+        'sakaryaspor': ['#006837', '#ffffff'],
+        'kocaelispor': ['#006837', '#111111'],
+        'erzurumspor fk': ['#0055a5', '#ffffff'],
+        'umraniyespor': ['#006837', '#ffffff'],
+        'pendikspor': ['#c8102e', '#003399'],
+        'diyarbakirspor': ['#006837', '#f9d616'],
+        'asvel': ['#111111', '#ffffff'],
+        'monaco basket': ['#d71920', '#ffffff'],
+        'jl bourg': ['#e30613', '#111111'],
+        'nanterre 92': ['#00843d', '#ffffff'],
+        'le mans sarthe': ['#00843d', '#f9d616'],
+        'cholet basket': ['#e30613', '#ffffff'],
+        'strasbourg ig': ['#c8102e', '#ffffff'],
+        'limoges csp': ['#006837', '#ffffff'],
+        'dijon basket': ['#c8102e', '#111111'],
+        'new york liberty': ['#6eceb2', '#111111'],
+        'las vegas aces': ['#111111', '#c8102e'],
+        'connecticut sun': ['#f05023', '#00205b'],
+        'minnesota lynx': ['#0c2340', '#78be20'],
+        'seattle storm': ['#2c5234', '#fbe122'],
+        'phoenix mercury': ['#201747', '#e56020'],
+        'indiana fever': ['#002d62', '#e03a3e'],
+        'chicago sky': ['#418fde', '#ffd100'],
+        'atlanta dream': ['#e31837', '#5091cd'],
+        'washington mystics': ['#c8102e', '#002b5c'],
+        'dallas wings': ['#002b5c', '#c4d600'],
+        'los angeles sparks': ['#552583', '#fdb927'],
+        'golden state valkyries': ['#702f8a', '#111111']
+      };
+
+      const LEAGUE_PALETTE_POOL = (() => {
+        const leagues = [
+          { prefix: 'tff', colors: [['#ffd100', '#c8102e'], ['#a90432', '#fdb912'], ['#00205b', '#ffed00'], ['#111111', '#ffffff']] },
+          { prefix: 'acb', colors: [['#ffffff', '#522d80'], ['#004d98', '#a50044'], ['#006837', '#8cc63f'], ['#f36f21', '#111111']] },
+          { prefix: 'tbl', colors: [['#002f6c', '#e30613'], ['#00205b', '#ffed00'], ['#a90432', '#fdb912'], ['#c8102e', '#006837']] },
+          { prefix: 'eurocup', colors: [['#0055a5', '#facc15'], ['#0038a8', '#ffffff'], ['#111111', '#ffffff'], ['#f47920', '#111111']] },
+          { prefix: 'euroleague', colors: [['#00205b', '#ffed00'], ['#006838', '#ffffff'], ['#d31f26', '#ffffff'], ['#111111', '#c9a227']] },
+          { prefix: 'nba', colors: [['#007a33', '#ba9653'], ['#860038', '#fdbb30'], ['#006bb6', '#f58426'], ['#552583', '#fdb927']] },
+          { prefix: 'wnba', colors: [['#6eceb2', '#111111'], ['#f05023', '#00205b'], ['#2c5234', '#fbe122'], ['#201747', '#e56020']] },
+          { prefix: 'lnb', colors: [['#d71920', '#ffffff'], ['#e30613', '#111111'], ['#00843d', '#ffd100'], ['#c8102e', '#ffffff']] }
+        ];
+        const pool = {};
+        leagues.forEach((lg, li) => {
+          for (let i = 1; i <= 360; i++) {
+            const pair = lg.colors[(i + li * 3) % lg.colors.length];
+            pool[`${lg.prefix}_club_${i}`] = pair;
+          }
+        });
+        return pool;
+      })();
+      const LEAGUE_POOL_KEYS = Object.keys(LEAGUE_PALETTE_POOL);
+      const TEAM_ALIAS_TO_POOL_KEY = {
+        'goztepe': 'tff_club_1',
+        'goztepe izmir': 'tff_club_1',
+        'goztepe izmir as': 'tff_club_1',
+        'goztepe u19': 'tff_club_1',
+        'galatasaray': 'tff_club_2',
+        'fenerbahce': 'tff_club_3',
+        'besiktas': 'tff_club_4',
+        'real madrid': 'acb_club_1',
+        'barcelona': 'acb_club_2',
+        'anadolu efes': 'tbl_club_1',
+        'fenerbahce beko': 'tbl_club_2',
+        'cb 1939 canarias': 'eurocup_club_1',
+        'olympiakos piraeus bc': 'euroleague_club_1',
+        'boston celtics': 'nba_club_1',
+        'new york liberty': 'wnba_club_1',
+        'as monaco basket': 'lnb_club_1'
+      };
+
+      const KNOWN_VENUES = [
+        'Wells Fargo Center (Philadelphia)',
+        'Pabellon Insular Santiago Martin',
+        'Palazzetto dello Sport Roma',
+        'Rocket Mortgage FieldHouse',
+        'Göztepe Gürsel Aksel Stadyumu',
+        'Göztepe Gürsel Aksel Stadı',
+        'Manisa 19 Mayıs Stadyumu',
+        'Menora Mivtachim Arena',
+        'Gainbridge Fieldhouse',
+        'Bornova Doğanlar Stadı',
+        'Fernando Buesa Arena',
+        'Smoothie King Center',
+        'Wells Fargo Center',
+        'Ülker Sports Arena',
+        'Ulker Sports Arena',
+        'Sinan Erdem Dome',
+        'Capital One Arena',
+        'Bodrum İlçe Stadı',
+        'OAKA Indoor Hall',
+        'Palau Blaugrana',
+        'Barclays Center',
+        'Kaseya Center',
+        'Chase Center',
+        'Moda Center',
+        'Intuit Dome',
+        'Copper Box'
+      ].sort((a, b) => b.length - a.length);
+
+      const KNOWN_TEAM_NAMES = [
+        'Minnesota Timberwolves',
+        'Golden State Warriors',
+        'Olympiakos Piraeus BC',
+        'Portland Trail Blazers',
+        'Göztepe Izmir AS U19',
+        'Basket Club Roma SPQR',
+        'Los Angeles Clippers',
+        'New Orleans Pelicans',
+        'CB San Pablo Burgos',
+        'FC Barcelona Basquet',
+        'Philadelphia 76ers',
+        'Cleveland Cavaliers',
+        'Washington Wizards',
+        'Hapoel Tel Aviv BC',
+        'Skyliners Frankfurt',
+        'Panathinaikos BC',
+        'CB 1939 Canarias',
+        'Göztepe Izmir AS',
+        'AS Monaco Basket',
+        'Toronto Raptors',
+        'Milwaukee Bucks',
+        'Basquet Manresa',
+        'İstanbulspor AS',
+        'Istanbulspor AS',
+        'New York Knicks',
+        'Niners Chemnitz',
+        'Brooklyn Nets',
+        'Orlando Magic',
+        'Indiana Pacers',
+        'Boston Celtics',
+        'Saski Baskonia',
+        'Denver Nuggets',
+        'Fenerbahce SK',
+        'London Lions',
+        'Bandırmaspor',
+        'Trabzonspor',
+        'Besiktas JK',
+        'Miami Heat',
+        'Manisa FK',
+        'Bodrum FK',
+        'Utah Jazz',
+        'Corum FK',
+        'Boluspor',
+        'BC Dubai',
+        'Sarıyer',
+        'Goztepe'
+      ].sort((a, b) => b.length - a.length);
+
+      const COMPETITION_RX = /^(?:Turkish\s+Airlines\s+EuroLeague|BKT\s+EuroCup|Basketball\s+Champions\s+League|UEFA\s+(?:Champions|Europa|Conference)\s+League|U19\s+PAF\s+Ligi|LNB\s+Pro\s+A|Betclic\s+ELITE|Liga\s+Endesa|Liga\s+ACB|Premier\s+League|La\s+Liga|Serie\s+A|Bundesliga|Ligue\s+1|S[üui]per\s+Lig|T[üu]rkiye\s+Kupas[ıi]|EuroLeague|Euroleague|Eurocup|EuroCup|WNBA|NBA|N3A|ACB|LNB|BSL|TBL|TB2L|TBF|FIBA|BBL|LBA|BCL|VTB|CBA|NBL|U19|1\.\s*Lig|2\.\s*Lig|3\.\s*Lig)\b[\s.|—–-]*/i;
+
+      const DEFAULT_MATCHES = [
+        { id: 'm1', date: '2026-12-21', time: '20:00', home: 'Manisa FK', away: 'Sarıyer', sport: 'Futbol', duty: 'Stadyum', venue: 'Manisa 19 Mayıs Stadyumu', note: '', completed: true, manualCompletedOverride: true },
+        { id: 'm2', date: '2026-12-21', time: '03:00', home: 'Cleveland Cavaliers', away: 'New York Knicks', sport: 'Basketbol', duty: 'TV Game', venue: 'Rocket Mortgage FieldHouse', note: '', completed: true, manualCompletedOverride: true },
+        { id: 'm3', date: '2026-12-22', time: '23:00', home: 'Basket Club Roma SPQR', away: 'Basquet Manresa', sport: 'Basketbol', duty: 'TV Game', venue: 'Palazzetto dello Sport Roma', note: '', completed: false, manualCompletedOverride: false },
+        { id: 'm4', date: '2026-12-23', time: '03:00', home: 'Washington Wizards', away: 'Toronto Raptors', sport: 'Basketbol', duty: 'TV Game', venue: 'Capital One Arena', note: '', completed: false, manualCompletedOverride: false },
+        { id: 'm5', date: '2026-12-24', time: '17:00', home: 'Göztepe Izmir AS', away: 'Corum FK', sport: 'Futbol', duty: 'Stadyum', venue: 'Göztepe Gürsel Aksel Stadı', note: '', completed: false, manualCompletedOverride: false },
+        { id: 'm6', date: '2026-12-25', time: '19:00', home: 'Manisa FK', away: 'Boluspor', sport: 'Futbol', duty: 'Stadyum', venue: 'Manisa 19 Mayıs Stadyumu', note: '', completed: false, manualCompletedOverride: false },
+        { id: 'm7', date: '2026-12-26', time: '03:00', home: 'Bodrum FK', away: 'İstanbulspor AS', sport: 'Futbol', duty: 'TV Game', venue: 'Bodrum İlçe Stadı', note: '', completed: false, manualCompletedOverride: false },
+        { id: 'm8', date: '2026-12-27', time: '19:00', home: 'Göztepe Izmir AS', away: 'Besiktas JK', sport: 'Futbol', duty: 'Stadyum', venue: 'Göztepe Gürsel Aksel Stadı', note: '', completed: false, manualCompletedOverride: false }
+      ];
+
+      let state = {
+        view: 'week',
+        anchorDate: FIXED_TODAY_STR,
+        isAdmin: false,
+        matches: loadJson(STORAGE_KEY, null) || structuredClone(DEFAULT_MATCHES),
+        emptyDayStatuses: loadJson(EMPTY_DAY_KEY, {}),
+        incompleteDays: loadJson(INCOMPLETE_DAY_KEY, {}),
+        tennisCourseEnded: Boolean(loadJson(TENNIS_ENDED_KEY, false)),
+        activeDetailId: null,
+        editingRobotIdx: null,
+        robotDuty: 'TV Game',
+        robotRows: [],
+        lastUploadedImage: null
+      };
+
+      function loadJson(key, fallback) {
+        try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch (_) { return fallback; }
+      }
+      function saveMatches() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.matches));
+        pushMatchesToSupabase(state.matches).catch(() => {});
+      }
+      function saveEmptyDayStatuses() {
+        localStorage.setItem(EMPTY_DAY_KEY, JSON.stringify(state.emptyDayStatuses));
+        pushDayStatesToSupabase().catch(() => {});
+      }
+      function saveIncompleteDays() {
+        localStorage.setItem(INCOMPLETE_DAY_KEY, JSON.stringify(state.incompleteDays));
+        pushDayStatesToSupabase().catch(() => {});
+      }
+      function saveTennisCourseEnded() {
+        localStorage.setItem(TENNIS_ENDED_KEY, JSON.stringify(state.tennisCourseEnded));
+        pushDayStatesToSupabase().catch(() => {});
+      }
+
+      function getSupabaseHeaders(extra = {}) {
+        return { apikey: SUPABASE_ANON_KEY, ...extra };
+      }
+
+      async function pushDayStatesToSupabase() {
+        const payload = {
+          id: 'default',
+          empty_day_statuses: state.emptyDayStatuses,
+          incomplete_days: state.incompleteDays,
+          tennis_course_ended: Boolean(state.tennisCourseEnded)
+        };
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_STATES_TABLE}`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates'
+          }),
+          body: JSON.stringify([payload])
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      }
+
+      async function pullDayStatesFromSupabase() {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_STATES_TABLE}?id=eq.default&select=*`, {
+            headers: getSupabaseHeaders()
+          });
+          if (!res.ok) return;
+          const rows = await res.json();
+          if (!Array.isArray(rows) || !rows.length) return;
+          const row = rows[0];
+          if (row.empty_day_statuses && typeof row.empty_day_statuses === 'object') {
+            state.emptyDayStatuses = row.empty_day_statuses;
+            localStorage.setItem(EMPTY_DAY_KEY, JSON.stringify(state.emptyDayStatuses));
+          }
+          if (row.incomplete_days && typeof row.incomplete_days === 'object') {
+            state.incompleteDays = row.incomplete_days;
+            localStorage.setItem(INCOMPLETE_DAY_KEY, JSON.stringify(state.incompleteDays));
+          }
+          if (typeof row.tennis_course_ended === 'boolean') {
+            state.tennisCourseEnded = row.tennis_course_ended;
+            localStorage.setItem(TENNIS_ENDED_KEY, JSON.stringify(state.tennisCourseEnded));
+          }
+          renderAll();
+        } catch (_) {}
+      }
+
+      async function pullMatchesFromSupabase() {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*`, {
+            headers: getSupabaseHeaders()
+          });
+          if (!res.ok) return { ok: false, status: res.status };
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length) {
+            state.matches = rows.map(r => ({
+              id: String(r.id),
+              date: String(r.match_date || r.date || FIXED_TODAY_STR),
+              time: String(r.start_time || r.time || '20:00'),
+              sport: String(r.sport || 'Futbol'),
+              duty: String(r.duty || 'TV Game'),
+              home: String(r.competitor_1 || r.home || ''),
+              away: String(r.competitor_2 || r.away || ''),
+              venue: String(r.venue || ''),
+              completed: Boolean(r.completed),
+              manualCompletedOverride: Boolean(r.completed),
+              note: String(r.note || '')
+            }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.matches));
+            renderAll();
+            return { ok: true, count: rows.length };
+          }
+          if (Array.isArray(rows) && rows.length === 0) {
+            await pushMatchesToSupabase(state.matches);
+            await pushDayStatesToSupabase().catch(() => {});
+            return { ok: true, count: state.matches.length, pushed: true };
+          }
+          return { ok: false, status: 'empty' };
+        } catch (err) {
+          return { ok: false, status: err?.message || 'network' };
+        }
+      }
+
+      async function pushMatchesToSupabase(matches) {
+        if (!Array.isArray(matches) || !matches.length) return;
+        const payload = matches.map(m => ({
+          id: m.id,
+          match_date: m.date,
+          start_time: m.time,
+          sport: m.sport,
+          duty: m.duty,
+          competitor_1: m.home,
+          competitor_2: m.away || '',
+          venue: m.venue,
+          completed: Boolean(isEntryCompleted(m)),
+          note: m.note || ''
+        }));
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates'
+          }),
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        pushDayStatesToSupabase().catch(() => {});
+      }
+
+      async function deleteMatchFromSupabase(id) {
+        try {
+          await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: getSupabaseHeaders()
+          });
+        } catch (_) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+      }
+      function showToast(msg, type = 'info') {
+        const el = document.createElement('div');
+        const colors = type === 'warn'
+          ? 'bg-[#F7E3DF] border-2 border-[#A51E2D] text-[#A51E2D]'
+          : 'bg-[#0F5138] border-2 border-[#093B28] text-[#FCF9F1]';
+        el.className = `toast-enter px-4 py-2.5 text-xs font-extrabold shadow-xl ${colors}`;
+        el.textContent = msg;
+        document.getElementById('toastContainer').appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      function parseIsoDate(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function toIsoDate(dt) {
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+      function addDays(iso, delta) {
+        const d = parseIsoDate(iso);
+        d.setDate(d.getDate() + delta);
+        return toIsoDate(d);
+      }
+      function getWeekStartMonday(iso) {
+        const d = parseIsoDate(iso);
+        const day = d.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diff);
+        return toIsoDate(d);
+      }
+      function formatDateTr(iso) {
+        const d = parseIsoDate(iso);
+        return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+      }
+
+      function isOvernightTime(timeStr) {
+        const [hh] = String(timeStr || '00:00').split(':').map(Number);
+        return hh >= 0 && hh <= 9;
+      }
+      function getEffectiveCalendarDate(match) {
+        return isOvernightTime(match.time) ? addDays(match.date, -1) : match.date;
+      }
+      function compareMatchesInDay(a, b) {
+        const aNight = isOvernightTime(a.time) ? 1 : 0;
+        const bNight = isOvernightTime(b.time) ? 1 : 0;
+        if (aNight !== bNight) return aNight - bNight;
+        return String(a.time || '').localeCompare(String(b.time || ''));
+      }
+
+      function getAutoDurationHours(entry) {
+        if (entry.sport === 'Tenis' || entry.recurringTennis) return 1;
+        if (entry.sport === 'Basketbol') return 2.5;
+        return 2;
+      }
+
+      function isAutoCompleted(entry, nowMs = Date.now()) {
+        const startMs = new Date(`${entry.date}T${entry.time || '00:00'}:00+03:00`).getTime();
+        if (Number.isNaN(startMs)) return false;
+        const endMs = startMs + getAutoDurationHours(entry) * 3600000;
+        return nowMs >= endMs;
+      }
+
+      function isEntryCompleted(entry, nowMs = Date.now()) {
+        if (entry.manualCompletedOverride) return Boolean(entry.completed);
+        return Boolean(entry.completed) || isAutoCompleted(entry, nowMs);
+      }
+
+      function getRecurringTennisEntriesForDate(iso) {
+        if (state.tennisCourseEnded) return [];
+        const day = parseIsoDate(iso).getDay();
+        if (day !== 2 && day !== 4) return [];
+        return [{
+          id: `tennis_${iso}`,
+          date: iso,
+          time: '20:00',
+          home: "Dilara'nın Tenis Kursu",
+          away: '',
+          sport: 'Tenis',
+          duty: 'Stadyum',
+          venue: 'Bostanlı Sahil',
+          note: '',
+          completed: false,
+          manualCompletedOverride: false,
+          recurringTennis: true
+        }];
+      }
+
+      function getAllEntriesForDates(dates) {
+        const recurring = state.tennisCourseEnded ? [] : dates.flatMap(iso => getRecurringTennisEntriesForDate(iso));
+        return [...state.matches, ...recurring];
+      }
+
+      function normalizeFold(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/ı/g, 'i')
+          .replace(/ğ/g, 'g')
+          .replace(/ü/g, 'u')
+          .replace(/ş/g, 's')
+          .replace(/ö/g, 'o')
+          .replace(/ç/g, 'c')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function normalizeTeamKey(name) {
+        const lower = normalizeFold(name).trim();
+        if (lower === 'basquet manresa') return 'basquet manresa';
+        return lower.replace(/\b(as|fk|jk|sk|spor|club|bc|u19)\b/g, '').replace(/[^a-z0-9]/g, '').trim();
+      }
+
+      function pickRandomClubPalette(name) {
+        const key = normalizeTeamKey(name);
+        if (TEAM_COLORS[key]) return TEAM_COLORS[key];
+        const folded = normalizeFold(name);
+        for (const [teamKey, colors] of Object.entries(TEAM_COLORS)) {
+          if (folded.includes(teamKey) || teamKey.includes(key)) return colors;
+        }
+        const aliasPoolKey = TEAM_ALIAS_TO_POOL_KEY[key];
+        if (aliasPoolKey && LEAGUE_PALETTE_POOL[aliasPoolKey]) return LEAGUE_PALETTE_POOL[aliasPoolKey];
+        const rawKey = String(name || '').toLowerCase().trim();
+        let hash = 0;
+        for (let i = 0; i < rawKey.length; i++) hash = (hash * 31 + rawKey.charCodeAt(i)) >>> 0;
+        const palettes = [
+          ['#0F5138', '#9DB3A2'],
+          ['#A51E2D', '#F7E3DF'],
+          ['#EA580C', '#FDBA74'],
+          ['#1D4ED8', '#93C5FD'],
+          ['#6D28D9', '#DDD6FE'],
+          ['#CA8A04', '#FEF08A'],
+          ['#0F766E', '#99F6E4']
+        ];
+        return palettes[hash % palettes.length];
+      }
+
+      function createDualEmblem(name, sport, role = 'home') {
+        const isTennisCourse = sport === 'Tenis' || /tenis\s*kursu/i.test(String(name || ''));
+        const [c1, c2] = isTennisCourse ? ['#CA8A04', '#FEF08A'] : pickRandomClubPalette(name);
+        const title = isTennisCourse ? "Dilara'nın Tenis Kursu" : (role === 'away' ? `${name} (Deplasman)` : `${name} (Ev Sahibi)`);
+        const uid = Math.abs((String(name || '') + role).split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 0));
+        return `<svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0 select-none" viewBox="0 0 36 36" aria-hidden="true" title="${escapeHtml(title)}">
+          <defs>
+            <linearGradient id="crestBg_${uid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${escapeHtml(c1)}" />
+              <stop offset="100%" stop-color="${escapeHtml(c2)}" />
+            </linearGradient>
+          </defs>
+          <rect x="3" y="3" width="30" height="30" fill="#1C1A16" stroke="url(#crestBg_${uid})" stroke-width="2.4" />
+          <polygon points="5.5,5.5 30.5,5.5 5.5,30.5" fill="${escapeHtml(c1)}" fill-opacity="0.92" />
+          <polygon points="30.5,5.5 30.5,30.5 5.5,30.5" fill="${escapeHtml(c2)}" fill-opacity="0.88" />
+          <rect x="7" y="7" width="22" height="22" fill="none" stroke="#1C1A16" stroke-width="1.2" opacity="0.65" />
+          <polygon points="18,11.5 23.5,18 18,24.5 12.5,18" fill="#1C1A16" stroke="#FCF9F1" stroke-width="1.3" />
+        </svg>`;
+      }
+
+      function getVisibleDatesForView(view, anchorDate = state.anchorDate) {
+        if (view === 'day') return [anchorDate];
+        if (view === 'week') {
+          const start = getWeekStartMonday(anchorDate);
+          return Array.from({ length: 7 }, (_, i) => addDays(start, i));
+        }
+        const d = parseIsoDate(anchorDate);
+        const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        return Array.from({ length: daysInMonth }, (_, i) => toIsoDate(new Date(d.getFullYear(), d.getMonth(), i + 1)));
+      }
+
+      function getVisibleDates() {
+        return getVisibleDatesForView(state.view, state.anchorDate);
+      }
+
+      function renderHero() {
+        const pool = state.matches.filter(m => !m.recurringTennis);
+        const nowMs = Date.now();
+        const upcoming = [...pool]
+          .filter(m => !isEntryCompleted(m, nowMs) && `${m.date} ${m.time}` >= `${FIXED_TODAY_STR} 00:00`)
+          .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))[0] || pool[0];
+        if (!upcoming) return;
+
+        const heroEl = document.querySelector('.hero-banner');
+        if (heroEl) heroEl.dataset.sport = upcoming.sport || 'Basketbol';
+
+        const isTv = upcoming.duty === 'TV Game';
+        const dutyEl = document.getElementById('nextMatchDuty');
+        dutyEl.className = `premium-badge text-[10px] sm:text-[11px] ${isTv ? 'hero-badge-tv' : 'hero-badge-stadium'}`;
+        dutyEl.innerHTML = `<span class="ui-icon">${isTv ? '📺' : '🏟️'}</span><span>${escapeHtml(upcoming.duty)}</span>`;
+
+        document.getElementById('nextMatchTitle').innerHTML = `
+          <span class="inline-flex items-center gap-2">${createDualEmblem(upcoming.home, upcoming.sport, 'home')}<span>${escapeHtml(upcoming.home)}</span></span>
+          ${upcoming.away ? `<span class="text-sm font-black font-sans text-[#FEF08A] uppercase tracking-wider">vs</span><span class="inline-flex items-center gap-2">${createDualEmblem(upcoming.away, upcoming.sport, 'away')}<span>${escapeHtml(upcoming.away)}</span></span>` : ''}
+        `;
+        document.getElementById('nextMatchTime').innerHTML = `<span class="ui-icon">🕒</span><span>${formatDateTr(upcoming.date)} ${escapeHtml(upcoming.time)}</span>`;
+
+        const venueEl = document.getElementById('nextMatchVenue');
+        venueEl.className = `premium-chip font-bold ${isTv ? 'bg-[#FFF0E5] border border-[#EA580C] text-[#9A3412]' : 'bg-[#E6EDE1] border border-[#9DB3A2] text-[#0F5138]'}`;
+        venueEl.innerHTML = `<span class="ui-icon">📍</span><span>${escapeHtml(upcoming.venue)}</span>`;
+
+        document.getElementById('nextMatchOvernight').classList.toggle('hidden', !isOvernightTime(upcoming.time));
+
+        const target = new Date(`${upcoming.date}T${upcoming.time}:00+03:00`).getTime();
+        const updateCountdown = () => {
+          const diff = Math.max(0, target - Date.now());
+          const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+          const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+          const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+          document.getElementById('nextMatchCountdown').textContent = `${h}:${m}:${s}`;
+        };
+        updateCountdown();
+        clearInterval(window.__palaTimer);
+        window.__palaTimer = setInterval(updateCountdown, 1000);
+      }
+
+      function renderStatsAndCalendar() {
+        const dates = getVisibleDates();
+        const dateSet = new Set(dates);
+        const allEntries = getAllEntriesForDates(dates);
+        const nowMs = Date.now();
+
+        const countableMatches = state.matches.filter(m => !m.recurringTennis && dateSet.has(getEffectiveCalendarDate(m)));
+        document.getElementById('statTv').textContent = countableMatches.filter(m => m.duty === 'TV Game').length;
+        document.getElementById('statStadium').textContent = countableMatches.filter(m => m.duty === 'Stadyum').length;
+        document.getElementById('statWeeklyTotal').textContent = countableMatches.length;
+
+        const first = parseIsoDate(dates[0]);
+        const last = parseIsoDate(dates[dates.length - 1]);
+        document.getElementById('periodLabel').textContent = state.view === 'day'
+          ? `${first.getDate()} ${MONTHS_TR[first.getMonth()]} ${first.getFullYear()}`
+          : state.view === 'week'
+            ? `${first.getDate()} ${MONTHS_TR[first.getMonth()]} ${first.getFullYear()} – ${last.getDate()} ${MONTHS_TR[last.getMonth()]} ${last.getFullYear()}`
+            : `${MONTHS_TR[first.getMonth()]} ${first.getFullYear()}`;
+
+        const container = document.getElementById('calendarContainer');
+        container.innerHTML = dates.map(iso => {
+          const dt = parseIsoDate(iso);
+          const dayEntries = allEntries
+            .filter(m => getEffectiveCalendarDate(m) === iso)
+            .sort(compareMatchesInDay);
+          const timeCounts = dayEntries.reduce((acc, item) => {
+            const key = `${item.date}|${item.time}`;
+            acc[key] = (acc[key] || 0) + 1;
+            return acc;
+          }, {});
+          const dayMatchCount = dayEntries.filter(m => !m.recurringTennis).length;
+          const emptyStatus = state.emptyDayStatuses[iso] || '';
+          const incompleteNote = Boolean(state.incompleteDays[iso]);
+
+          const cardsHtml = dayEntries.length
+            ? dayEntries.map(m => {
+                const overnight = isOvernightTime(m.time);
+                const completed = isEntryCompleted(m, nowMs);
+                // Branş rengi korunur (gece mavisi yalnızca Gece Maçı ikon/rozetinde)
+                const slotClass = m.sport === 'Futbol' ? 'slot-futbol' : m.sport === 'Tenis' ? 'slot-tenis' : 'slot-basketbol';
+                const slotPillClass = m.sport === 'Tenis' ? 'slot-duty-pill-dark' : 'slot-duty-pill-light';
+                const dutyAccent = m.duty === 'TV Game' ? 'badge-accent-orange' : 'badge-accent-emerald';
+                const dutyIcon = m.duty === 'TV Game' ? '📺' : '🏟️';
+                const hasConflict = (timeCounts[`${m.date}|${m.time}`] || 0) > 1;
+
+                return `
+                  <article data-match-id="${escapeHtml(m.id)}" class="match-card flex items-stretch cursor-pointer ${hasConflict ? 'border-2 border-[#A51E2D]' : ''}">
+                    <div class="slot-base ${slotClass} w-28 sm:w-32 shrink-0 p-3 flex flex-col items-center justify-center text-center gap-1.5">
+                      <div class="text-lg sm:text-xl font-black leading-none tracking-wide">${escapeHtml(m.time)}</div>
+                      <span class="px-2 py-0.5 ${slotPillClass} text-[9.5px] font-extrabold inline-flex items-center gap-1 whitespace-nowrap">
+                        <span>${dutyIcon}</span><span>${escapeHtml(m.duty)}</span>
+                      </span>
+                    </div>
+                    <div class="flex-1 p-3.5 sm:p-4 flex items-center justify-between gap-3 min-w-0">
+                      <div class="space-y-1.5 min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          ${hasConflict ? '<span class="badge-accent-red px-2 py-0.5 text-[10px] font-extrabold inline-flex items-center gap-1"><span>⚠️</span><span>Çakışma</span></span>' : ''}
+                          ${completed ? '<span class="badge-accent-emerald px-2 py-0.5 text-[10px] font-extrabold inline-flex items-center gap-1"><span>✅</span><span>TAMAMLANDI</span></span>' : ''}
+                          ${overnight ? '<span class="badge-overnight px-2 py-0.5 text-[10px] font-bold inline-flex items-center gap-1"><span>🌙</span><span>Gece Maçı</span></span>' : ''}
+                          ${m.note ? `<span class="badge-accent-amber px-2 py-0.5 text-[10px] font-bold inline-flex items-center gap-1"><span>📝</span><span>${escapeHtml(m.note)}</span></span>` : ''}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 text-sm sm:text-[15px] font-black text-[#1C1A16]">
+                          <span class="inline-flex items-center gap-1.5">${createDualEmblem(m.home, m.sport, 'home')}<span class="truncate">${escapeHtml(m.home)}</span></span>
+                          ${m.away ? `<span class="text-[11px] font-extrabold text-[#A51E2D] uppercase px-0.5">vs</span><span class="inline-flex items-center gap-1.5">${createDualEmblem(m.away, m.sport, 'away')}<span class="truncate">${escapeHtml(m.away)}</span></span>` : ''}
+                        </div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 ${dutyAccent} text-[11px] font-semibold">
+                          <span>📍</span><span class="truncate">${escapeHtml(m.venue)}</span>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="w-9 h-9 bg-[#F3ECDD] border border-[#9DB3A2] flex items-center justify-center text-lg leading-none select-none" title="${escapeHtml(m.sport)}">${m.sport === 'Futbol' ? '⚽' : m.sport === 'Tenis' ? '🎾' : '🏀'}</span>
+                        ${state.isAdmin && !m.recurringTennis ? `<button data-del-id="${escapeHtml(m.id)}" type="button" class="badge-accent-red px-2.5 py-1.5 text-[10px] font-extrabold cursor-pointer inline-flex items-center gap-1 hover:bg-[#A51E2D] hover:text-[#FCF9F1]"><span>🗑️</span><span>Sil</span></button>` : ''}
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')
+            : `
+              <div class="col-span-full border border-[#9DB3A2] bg-[#F3ECDD]/70 px-4 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+                <span class="text-xs font-bold ${emptyStatus ? 'text-[#A51E2D]' : 'text-[#625C4F]'}">
+                  ${emptyStatus ? `ℹ️ ${escapeHtml(emptyStatus)}` : '🗓️ Bu gün için kayıtlı maç bulunmuyor.'}
+                </span>
+                ${state.isAdmin ? `
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-empty-date="${iso}" data-empty-val="Maçım yok." class="px-2.5 py-1 text-[11px] font-bold border cursor-pointer transition ${emptyStatus === 'Maçım yok.' ? 'bg-[#0F5138] text-[#FCF9F1] border-[#0F5138]' : 'bg-[#FCF9F1] text-[#1C1A16] border-[#9DB3A2] hover:border-[#0F5138]'}">Maçım yok.</button>
+                    <button type="button" data-empty-date="${iso}" data-empty-val="Maçlar yazılmadı." class="px-2.5 py-1 text-[11px] font-bold border cursor-pointer transition ${emptyStatus === 'Maçlar yazılmadı.' ? 'bg-[#A51E2D] text-[#FCF9F1] border-[#A51E2D]' : 'bg-[#FCF9F1] text-[#1C1A16] border-[#9DB3A2] hover:border-[#A51E2D]'}">Maçlar yazılmadı.</button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+
+          return `
+            <div class="glass-panel p-3.5 sm:p-4 space-y-3">
+              <div class="day-divider-bar flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-display text-sm sm:text-base font-black text-[#0F5138] tracking-wide uppercase">
+                    <span class="double-slash">//</span>${DAYS_TR[dt.getDay()]}
+                  </span>
+                  <span class="text-xs sm:text-sm font-bold text-[#625C4F]">• ${dt.getDate()} ${MONTHS_TR[dt.getMonth()]} ${dt.getFullYear()}</span>
+                  ${incompleteNote ? '<span class="badge-accent-amber px-2 py-0.5 text-[10px] font-extrabold inline-flex items-center gap-1"><span>📝</span><span>Maçların tamamı yazılmadı.</span></span>' : ''}
+                </div>
+                <span class="px-3 py-1 bg-[#0F5138] text-[#FCF9F1] text-xs font-black tracking-wide shrink-0">
+                  ${dayMatchCount} MAÇ
+                </span>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">${cardsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-del-id]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const delId = btn.dataset.delId;
+            state.matches = state.matches.filter(m => m.id !== delId);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.matches));
+            deleteMatchFromSupabase(delId);
+            pushMatchesToSupabase(state.matches).catch(() => {});
+            renderAll();
+            showToast('Maç silindi.', 'warn');
+          });
+        });
+        container.querySelectorAll('[data-empty-date]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const d = btn.dataset.emptyDate;
+            const val = btn.dataset.emptyVal;
+            if (state.emptyDayStatuses[d] === val) delete state.emptyDayStatuses[d];
+            else state.emptyDayStatuses[d] = val;
+            saveEmptyDayStatuses();
+            renderStatsAndCalendar();
+            showToast(`Gün durumu güncellendi: ${state.emptyDayStatuses[d] || 'Temizlendi'}`);
+          });
+        });
+        container.querySelectorAll('[data-match-id]').forEach(card => {
+          card.addEventListener('click', () => openMatchDetail(card.dataset.matchId));
+        });
+      }
+
+      function renderAll() {
+        const badge = document.getElementById('roleBadge');
+        badge.className = `premium-badge text-[10px] ${state.isAdmin ? 'badge-accent-red' : 'badge-accent-emerald'}`;
+        badge.innerHTML = state.isAdmin
+          ? '<span class="ui-icon">🛡️</span><span>ADMİN</span>'
+          : '<span class="ui-icon">👤</span><span>MİSAFİR</span>';
+        document.getElementById('adminBtnIcon').textContent = state.isAdmin ? '🔓' : '🔒';
+        document.getElementById('adminBtnLabel').textContent = state.isAdmin ? 'Admin Çıkış' : 'Admin Giriş';
+        document.getElementById('btnOpenAdminModal').classList.toggle('hidden', !state.isAdmin);
+        document.getElementById('tennisBtnIcon').textContent = state.tennisCourseEnded ? '▶️' : '⏸️';
+        document.getElementById('tennisBtnLabel').textContent = state.tennisCourseEnded
+          ? 'Kurs Bitti (Aktif)'
+          : 'Kurs Bitti (Yeni Kayıt Kes)';
+        renderHero();
+        renderStatsAndCalendar();
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      function openMatchDetail(id) {
+        const visibleDates = getVisibleDates();
+        const weekDates = Array.from({ length: 7 }, (_, i) => addDays(getWeekStartMonday(FIXED_TODAY_STR), i));
+        const pool = [...state.matches, ...getAllEntriesForDates([...new Set([...visibleDates, ...weekDates])])];
+        const m = pool.find(x => x.id === id);
+        if (!m) return;
+        state.activeDetailId = id;
+        const completed = isEntryCompleted(m);
+        const isTv = m.duty === 'TV Game';
+        const dutyAccent = isTv ? 'badge-accent-orange' : 'badge-accent-emerald';
+        document.getElementById('detailMetaLine').textContent = `${m.duty.toUpperCase()} • ${m.sport.toUpperCase()}${completed ? ' • TAMAMLANDI' : ''}`;
+        document.getElementById('detailTeams').innerHTML = `
+          <span class="inline-flex items-center gap-2">${createDualEmblem(m.home, m.sport, 'home')}<span>${escapeHtml(m.home)}</span></span>
+          ${m.away ? `<span class="text-sm font-black font-sans text-[#A51E2D] uppercase">vs</span><span class="inline-flex items-center gap-2">${createDualEmblem(m.away, m.sport, 'away')}<span>${escapeHtml(m.away)}</span></span>` : ''}
+        `;
+        document.getElementById('detailDateTime').innerHTML = `<span>🕒</span><span>${formatDateTr(m.date)} ${escapeHtml(m.time)}</span>`;
+        document.getElementById('detailOvernightBadge').classList.toggle('hidden', !isOvernightTime(m.time));
+
+        const venueEl = document.getElementById('detailVenue');
+        venueEl.className = `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold ${dutyAccent}`;
+        venueEl.innerHTML = `<span>📍</span><span>${escapeHtml(m.venue)}</span>`;
+
+        const noteBadge = document.getElementById('detailNoteBadge');
+        if (m.note) {
+          noteBadge.textContent = `📝 ${m.note}`;
+          noteBadge.classList.remove('hidden');
+        } else {
+          noteBadge.classList.add('hidden');
+        }
+
+        const linksEl = document.getElementById('detailExternalLinks');
+        const ctxText = normalizeFold(`${m.home} ${m.away} ${m.venue} ${m.sport}`);
+        const isWnba = /\b(liberty|aces|sun|lynx|storm|mercury|fever|sky|dream|mystics|wings|sparks|valkyries|wnba)\b/.test(ctxText);
+        const isNba = !isWnba && /\b(hawks|celtics|nets|hornets|bulls|cavaliers|mavericks|nuggets|pistons|warriors|rockets|pacers|clippers|lakers|grizzlies|heat|bucks|timberwolves|pelicans|knicks|thunder|magic|76ers|suns|blazers|kings|spurs|raptors|jazz|wizards|nba|fieldhouse|arena|center|dome)\b/.test(ctxText);
+        const isEuroLeague = /\b(euroleague|panathinaikos|olympiakos|zalgiris|maccabi|partizan|crvena zvezda|milano|bologna|monaco|asvel|paris|alba|bayern)\b/.test(ctxText);
+        const isEuroCup = /\b(eurocup|canarias|skyliners|london lions|chemnitz|hapoel|dubai|pabellon)\b/.test(ctxText);
+        const isAcb = /\b(acb|endesa|baskonia|manresa|burgos|valencia|malaga|badalona|breogan|murcia|gran canaria|bilbao|girona|andorra|granada|zaragoza|palau|buesa)\b/.test(ctxText);
+        const isLnb = /\b(lnb|betclic|bourg|nanterre|le mans|cholet|strasbourg|limoges|dijon)\b/.test(ctxText);
+
+        let fedLabel = 'TFF Resmi';
+        let fedUrl = 'https://www.tff.org/';
+        let broadcastText = 'Yayın Kanalı: TRT Spor / beIN SPORTS (Açık Kaynak)';
+
+        if (isWnba) {
+          fedLabel = 'WNBA Resmi';
+          fedUrl = 'https://www.wnba.com/';
+          broadcastText = 'Yayın Kanalı: WNBA League Pass (Açık Kaynak)';
+        } else if (isNba) {
+          fedLabel = 'NBA Resmi';
+          fedUrl = 'https://www.nba.com/';
+          broadcastText = 'Yayın Kanalı: S Sport / NBA League Pass (Açık Kaynak)';
+        } else if (isEuroLeague) {
+          fedLabel = 'EuroLeague Resmi';
+          fedUrl = 'https://www.euroleaguebasketball.net/euroleague/';
+          broadcastText = 'Yayın Kanalı: S Sport / S Sport Plus (Açık Kaynak)';
+        } else if (isEuroCup) {
+          fedLabel = 'EuroCup Resmi';
+          fedUrl = 'https://www.euroleaguebasketball.net/eurocup/';
+          broadcastText = 'Yayın Kanalı: TRT Spor / EuroLeague TV (Açık Kaynak)';
+        } else if (isAcb) {
+          fedLabel = 'ACB Resmi';
+          fedUrl = 'https://www.acb.com/';
+          broadcastText = 'Yayın Kanalı: Movistar+ / ACB TV (Açık Kaynak)';
+        } else if (isLnb) {
+          fedLabel = 'LNB Resmi';
+          fedUrl = 'https://www.lnb.fr/';
+          broadcastText = 'Yayın Kanalı: DAZN / LNB TV (Açık Kaynak)';
+        } else if (m.sport === 'Basketbol') {
+          fedLabel = 'TBF Resmi';
+          fedUrl = 'https://www.tbf.org.tr/';
+          broadcastText = 'Yayın Kanalı: TRT Spor Yıldız / HT Spor (Açık Kaynak)';
+        } else if (m.sport === 'Tenis') {
+          fedLabel = 'TTF Resmi';
+          fedUrl = 'https://www.ttf.org.tr/';
+          broadcastText = 'Yayın Kanalı: TRT Spor Yıldız (Açık Kaynak)';
+        }
+
+        const badges = [
+          `<span class="px-2.5 py-1.5 bg-[#F3ECDD] border border-[#0F5138] text-[#0F5138] text-[11px] font-bold inline-flex items-center gap-1.5"><span>📡</span><span>${escapeHtml(broadcastText)}</span></span>`,
+          `<a href="${fedUrl}" target="_blank" rel="noopener noreferrer" class="btn-green px-3 py-1.5 text-[11px] font-extrabold inline-flex items-center gap-1.5"><span>🏛️</span><span>${escapeHtml(fedLabel)}</span></a>`
+        ];
+        if (isNba || isWnba) {
+          badges.push(`<a href="https://lockervision.nba.com/" target="_blank" rel="noopener noreferrer" class="btn-red px-3 py-1.5 text-[11px] font-extrabold inline-flex items-center gap-1.5"><span>🏀</span><span>LockerVision</span></a>`);
+        }
+        linksEl.innerHTML = badges.join('');
+
+        const adminBox = document.getElementById('detailAdminNoteBox');
+        if (state.isAdmin && !m.recurringTennis) {
+          adminBox.classList.remove('hidden');
+          document.getElementById('detailCompletedCheckbox').checked = completed;
+          document.getElementById('detailNoteInput').value = m.note || '';
+        } else {
+          adminBox.classList.add('hidden');
+        }
+
+        openModal('matchDetailModal');
+      }
+
+      function applyOcrTypos(str) {
+        return String(str || '')
+          .replace(/[‘’“”"'`¢]/g, ' ')
+          .replace(/\bİstanbulspor\s+AS\b/gi, 'İstanbulspor AS')
+          .replace(/\bIstanbulspor\s+AS\b/gi, 'İstanbulspor AS')
+          .replace(/\b(?:i?stanbulspor)\s+AS\b/gi, 'İstanbulspor AS')
+          .replace(/\bGöztepe\s+Gürsel\s+Akse!\s*Stad[ıi]?\b/gi, 'Göztepe Gürsel Aksel Stadı')
+          .replace(/\bGöztepe\s+Gürsel\s+Aksel\s+Stadi\b/gi, 'Göztepe Gürsel Aksel Stadı')
+          .replace(/\bPabe[lp]\s*on\b/gi, 'Pabellon')
+          .replace(/\bPa\s*azz?et+o\s+de[ol]{1,2}o?\b/gi, 'Palazzetto dello')
+          .replace(/\bSPOR\.?\b/g, 'SPQR')
+          .replace(/\b[CGc][8B]\s+1939\b/gi, 'CB 1939')
+          .replace(/\bN3A\b/g, 'NBA')
+          .replace(/\bGoztepe\b/gi, 'Göztepe')
+          .replace(/\bBodrum\s+(?:Ilce|lice)\s+Stadi\b/gi, 'Bodrum İlçe Stadı')
+          .replace(/\bS[iuü]per\s+Lig\b/gi, 'Süper Lig');
+      }
+
+      function stripLeadingNoiseAndCompetition(text) {
+        let s = String(text || '').trim();
+        let competition = '';
+
+        for (let i = 0; i < 4; i++) {
+          const next = s
+            .replace(/^\s*(?:\[@?[^\]]*\]|\(@?[^)]*\)|\[[0-9a-zA-Z=*\-+_~.!?;:,\s]{1,5}\]|\([0-9a-zA-Z=*\-+_~.!?;:,\s]{1,5}\)|[=–—~•*+|@#©®§°<>^:;,.\\/()\[\]]+)\s*/g, '')
+            .replace(/^\s*(?:[a-z]|hea|fi|fl|tl|tr|us|uk|gb|fr|es|de|it|gr)\s+(?=(?:Turkish\s+Airlines\s+EuroLeague|BKT\s+EuroCup|Eurocup|EuroCup|EuroLeague|Euroleague|NBA|WNBA|ACB|Liga\s+ACB|LNB|BSL|S[üui]per|1\.|U19|[A-ZÇĞİÖŞÜ]))/i, '')
+            .trim();
+          if (next === s) break;
+          s = next;
+        }
+
+        const cm = s.match(COMPETITION_RX);
+        if (cm) {
+          competition = cm[0].trim();
+          s = s.slice(cm[0].length).trim();
+        }
+
+        s = s.replace(/^\s*[=–—~•*+|@#©®§°\[\]()\\/]+\s*/g, '').trim();
+        s = s
+          .replace(/\s*\[>\]\s*\d*\s*$/g, '')
+          .replace(/\s*[@|]+\s*$/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        return { text: s, competition };
+      }
+
+      function normalizeOcrDateTime(line) {
+        const cleaned = applyOcrTypos(line);
+        const m = cleaned.match(/(\d{2})[.,/\- ](\d{2})[.,/\- ](\d{4})\s+(\d{2})[:.](\d{2})\s*(.*)$/);
+        if (!m) return null;
+        const [, dd, mm, yyyy, hh, min, restRaw] = m;
+        const { text: rest, competition } = stripLeadingNoiseAndCompetition(restRaw);
+        return {
+          isoDate: `${yyyy}-${mm}-${dd}`,
+          displayDate: `${dd}.${mm}.${yyyy} ${hh}:${min}`,
+          time: `${hh}:${min}`,
+          competition,
+          rest
+        };
+      }
+
+      function cleanCellValue(val) {
+        return applyOcrTypos(String(val || ''))
+          .replace(/^\s*(?:\(@?[^)]*\)|[=–—~•*+|@#©®§°\[\]()]+)\s*/g, '')
+          .replace(/\s*[=–—~•*+|@#©®§°\[\]()>]+\s*$/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function inferSportFromText(text) {
+        const lower = normalizeFold(text);
+        if (/(tenis|tennis|atp|wta|kort|sahil|ttf)/.test(lower)) return 'Tenis';
+        if (/(nba|wnba|n3a|eurocup|euroleague|bcl|acb|liga endesa|lnb|bsl|tbl|tbf|bbl|lba|fiba|basket|basquet|arena|palazzetto|pabellon|fieldhouse|cavaliers|knicks|wizards|raptors|manresa|canarias|skyliners|spqr|roma)/.test(lower)) return 'Basketbol';
+        return 'Futbol';
+      }
+
+      function findKnownTeamMatch(text, fromStart = true) {
+        const folded = normalizeFold(text);
+        for (const name of KNOWN_TEAM_NAMES) {
+          const nf = normalizeFold(name);
+          if (fromStart) {
+            if (folded === nf) return { name, start: 0, end: text.length };
+            if (folded.startsWith(nf + ' ') || folded.startsWith(nf + '-') || folded.startsWith(nf + ',')) {
+              return { name, start: 0, end: nf.length };
+            }
+          } else if (folded.endsWith(' ' + nf)) {
+            return { name, start: folded.length - nf.length, end: folded.length };
+          }
+        }
+        return null;
+      }
+
+      function splitTeamsAndVenue(rest) {
+        const { text: cleaned, competition } = stripLeadingNoiseAndCompetition(applyOcrTypos(rest));
+        if (!cleaned) return null;
+
+        let venue = 'Belirtilmedi';
+        let teamsRaw = '';
+        const pipeParts = cleaned.split(/\s*\|\s*/).map(cleanCellValue).filter(Boolean);
+        if (pipeParts.length >= 3) {
+          return {
+            home: pipeParts[0],
+            away: pipeParts[1],
+            venue: pipeParts.slice(2).join(' '),
+            competition
+          };
+        }
+
+        const foldedCleaned = normalizeFold(cleaned);
+        for (const v of KNOWN_VENUES) {
+          const vf = normalizeFold(v);
+          const idx = foldedCleaned.indexOf(vf);
+          if (idx !== -1 && idx > 2) {
+            venue = v;
+            teamsRaw = cleanCellValue(cleaned.slice(0, idx).replace(/[\s\-–—|,]+$/, ''));
+            break;
+          }
+        }
+
+        let home = '';
+        let away = '';
+        const teamTarget = teamsRaw || cleaned;
+        const hm = findKnownTeamMatch(teamTarget, true);
+        if (hm) {
+          const afterHome = cleanCellValue(teamTarget.slice(hm.end));
+          const am = findKnownTeamMatch(afterHome, true);
+          if (am) {
+            home = hm.name;
+            away = am.name;
+            if (!teamsRaw) {
+              const remVenue = cleanCellValue(afterHome.slice(am.end).replace(/^[\s\-–—|,]+/, ''));
+              if (remVenue) venue = remVenue;
+            }
+          }
+        }
+
+        if (!home) {
+          const sepParts = teamTarget.split(/\s+[-–—]\s+|\s+vs\.?\s+/i).map(cleanCellValue).filter(Boolean);
+          if (sepParts.length >= 2) {
+            home = sepParts[0];
+            away = sepParts.slice(1).join(' ');
+          } else {
+            home = cleanCellValue(teamTarget);
+          }
+        }
+
+        return { home, away, venue, competition };
+      }
+
+      function isDuplicateMatch(date, time, home, away) {
+        const hk = normalizeTeamKey(home);
+        const ak = normalizeTeamKey(away);
+        return state.matches.some(m =>
+          m.date === date &&
+          m.time === time &&
+          normalizeTeamKey(m.home) === hk &&
+          normalizeTeamKey(m.away) === ak
+        );
+      }
+
+      function parseRobotInput(rawText) {
+        const statusEl = document.getElementById('robotStatus');
+        const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const parsed = [];
+
+        for (const rawLine of lines) {
+          if (/Game\s*Start\s*Time|Competitor\s*1|Competitor\s*2|Competition|Ma[cç]\s*G[uüi]n[uüi]|\bCtry\b/i.test(rawLine)) continue;
+          const dtInfo = normalizeOcrDateTime(rawLine);
+          if (!dtInfo || !dtInfo.rest) continue;
+          const tv = splitTeamsAndVenue(dtInfo.rest);
+          if (!tv || !tv.home) continue;
+          const sport = inferSportFromText(`${dtInfo.competition} ${tv.competition} ${tv.home} ${tv.away} ${tv.venue}`);
+          const duplicate = isDuplicateMatch(dtInfo.isoDate, dtInfo.time, tv.home, tv.away);
+          parsed.push({
+            date: dtInfo.isoDate,
+            displayDate: dtInfo.displayDate,
+            time: dtInfo.time,
+            home: tv.home,
+            away: tv.away,
+            venue: tv.venue,
+            sport,
+            duty: state.robotDuty,
+            duplicate,
+            selected: !duplicate
+          });
+        }
+
+        state.robotRows = parsed;
+        renderRobotRows();
+        statusEl.textContent = parsed.length
+          ? `✅ ${parsed.length} maç başarıyla ayrıştırıldı.`
+          : '⚠️ Ayrıştırılabilir maç satırı bulunamadı.';
+        return parsed;
+      }
+
+      function renderRobotRows() {
+        const tbody = document.getElementById('robotRowsBody');
+        if (!tbody) return;
+        if (!state.robotRows.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-[#625C4F] font-semibold">Henüz ayrıştırılmış maç yok.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = state.robotRows.map((row, idx) => {
+          const isTv = row.duty === 'TV Game';
+          return `
+            <tr class="hover:bg-[#E6EDE1]/55 transition text-[#1C1A16]">
+              <td class="p-2.5"><input type="checkbox" data-robot-sel="${idx}" ${row.selected ? 'checked' : ''} ${row.duplicate ? 'disabled' : ''} class="w-4 h-4 accent-[#0F5138] cursor-pointer" /></td>
+              <td class="p-2.5">
+                <div class="inline-flex border border-[#0F5138] bg-[#FCF9F1]">
+                  <button type="button" data-robot-duty="${idx}" data-duty-val="TV Game" class="px-2 py-1 text-[10px] font-extrabold cursor-pointer ${isTv ? 'bg-[#EA580C] text-white' : 'text-[#625C4F] hover:bg-[#F3ECDD]'}">TV</button>
+                  <button type="button" data-robot-duty="${idx}" data-duty-val="Stadyum" class="px-2 py-1 text-[10px] font-extrabold cursor-pointer ${!isTv ? 'bg-[#0F5138] text-[#FCF9F1]' : 'text-[#625C4F] hover:bg-[#F3ECDD]'}">Stad</button>
+                </div>
+              </td>
+              <td class="p-2.5 font-mono font-bold text-[#1C1A16] whitespace-nowrap">${escapeHtml(row.displayDate)}</td>
+              <td class="p-2.5">
+                <div class="flex flex-col gap-1">
+                  <span class="inline-flex items-center gap-1.5 font-extrabold text-[#1C1A16]">${createDualEmblem(row.home, row.sport, 'home')}<span>${escapeHtml(row.home)}</span></span>
+                  ${row.away ? `<span class="inline-flex items-center gap-1.5 font-extrabold text-[#1C1A16]">${createDualEmblem(row.away, row.sport, 'away')}<span>${escapeHtml(row.away)}</span></span>` : ''}
+                </div>
+              </td>
+              <td class="p-2.5 font-semibold text-[#0F5138]">${escapeHtml(row.venue)}</td>
+              <td class="p-2.5">
+                ${row.duplicate
+                  ? '<span class="badge-accent-amber px-2 py-0.5 text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap"><span>🔁</span><span>Zaten Kayıtlı</span></span>'
+                  : '<span class="badge-accent-emerald px-2 py-0.5 text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap"><span>✨</span><span>Yeni</span></span>'}
+              </td>
+              <td class="p-2.5 text-center">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" data-robot-edit="${idx}" class="btn-ivory px-2 py-1 text-[10px] font-extrabold cursor-pointer" title="Elle düzelt">✏️</button>
+                  ${row.duplicate
+                    ? '<span class="px-2 py-1 bg-[#F3ECDD] border border-[#9DB3A2] text-[#625C4F] text-[10px] font-bold">Eklendi</span>'
+                    : `<button type="button" data-robot-add="${idx}" class="btn-green px-2 py-1 text-[10px] font-extrabold cursor-pointer whitespace-nowrap">+ Ekle</button>`}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-robot-sel]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const idx = Number(cb.dataset.robotSel);
+            if (state.robotRows[idx]) state.robotRows[idx].selected = cb.checked;
+          });
+        });
+        tbody.querySelectorAll('[data-robot-duty]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.robotDuty);
+            if (!state.robotRows[idx]) return;
+            state.robotRows[idx].duty = btn.dataset.dutyVal;
+            renderRobotRows();
+          });
+        });
+        tbody.querySelectorAll('[data-robot-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.robotEdit);
+            const row = state.robotRows[idx];
+            if (!row) return;
+            state.editingRobotIdx = idx;
+            document.getElementById('reDate').value = row.date;
+            document.getElementById('reTime').value = row.time;
+            document.getElementById('reHome').value = row.home;
+            document.getElementById('reAway').value = row.away;
+            document.getElementById('reVenue').value = row.venue;
+            document.getElementById('reSport').value = row.sport;
+            openModal('robotEditModal');
+          });
+        });
+        tbody.querySelectorAll('[data-robot-add]').forEach(btn => {
+          btn.addEventListener('click', () => addRobotRowToMatches(Number(btn.dataset.robotAdd)));
+        });
+      }
+
+      document.getElementById('btnSaveRobotEdit').addEventListener('click', () => {
+        const idx = state.editingRobotIdx;
+        if (idx === null || !state.robotRows[idx]) return;
+        const date = document.getElementById('reDate').value || FIXED_TODAY_STR;
+        const time = document.getElementById('reTime').value || '20:00';
+        const home = document.getElementById('reHome').value.trim();
+        const away = document.getElementById('reAway').value.trim();
+        const venue = document.getElementById('reVenue').value.trim() || 'Belirtilmedi';
+        const sport = document.getElementById('reSport').value || 'Futbol';
+        const [y, m, d] = date.split('-');
+        state.robotRows[idx] = {
+          ...state.robotRows[idx],
+          date,
+          time,
+          displayDate: `${d}.${m}.${y} ${time}`,
+          home,
+          away,
+          venue,
+          sport,
+          duplicate: isDuplicateMatch(date, time, home, away)
+        };
+        closeModal('robotEditModal');
+        renderRobotRows();
+        showToast('Satır güncellendi.');
+      });
+
+      function addRobotRowToMatches(idx, skipSync = false) {
+        const row = state.robotRows[idx];
+        if (!row || row.duplicate) return false;
+        state.matches.push({
+          id: `r_${Date.now()}_${idx}`,
+          date: row.date,
+          time: row.time,
+          home: row.home,
+          away: row.away,
+          sport: row.sport,
+          duty: row.duty,
+          venue: row.venue,
+          note: '',
+          completed: false,
+          manualCompletedOverride: false
+        });
+        row.duplicate = true;
+        row.selected = false;
+        if (!skipSync) {
+          saveMatches();
+          renderAll();
+          renderRobotRows();
+          showToast(`${row.home}${row.away ? ' - ' + row.away : ''} eklendi.`);
+        }
+        return true;
+      }
+
+      document.getElementById('btnOpenIncompleteDaysModal').addEventListener('click', () => {
+        const dates = [...new Set([
+          ...getVisibleDatesForView('week', state.anchorDate),
+          ...state.matches.map(m => getEffectiveCalendarDate(m))
+        ])].sort();
+        const list = document.getElementById('incompleteDaysList');
+        list.innerHTML = dates.map(iso => {
+          const dt = parseIsoDate(iso);
+          const count = state.matches.filter(m => getEffectiveCalendarDate(m) === iso).length;
+          const checked = Boolean(state.incompleteDays[iso]);
+          return `
+            <label class="flex items-center justify-between gap-2 p-2.5 bg-[#FCF9F1] border border-[#9DB3A2] cursor-pointer">
+              <span class="flex items-center gap-2 text-xs font-bold text-[#1C1A16]">
+                <input type="checkbox" data-inc-day="${iso}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-[#0F5138]" />
+                <span>${DAYS_TR[dt.getDay()]} • ${formatDateTr(iso)}</span>
+              </span>
+              <span class="text-[11px] font-extrabold text-[#0F5138]">${count} maç</span>
+            </label>
+          `;
+        }).join('');
+        openModal('incompleteDaysModal');
+      });
+
+      document.getElementById('btnSaveIncompleteDays').addEventListener('click', () => {
+        const next = {};
+        document.querySelectorAll('[data-inc-day]').forEach(cb => {
+          if (cb.checked) next[cb.dataset.incDay] = true;
+        });
+        state.incompleteDays = next;
+        saveIncompleteDays();
+        renderStatsAndCalendar();
+        closeModal('incompleteDaysModal');
+        showToast('Gün notları güncellendi.');
+      });
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.view;
+          document.querySelectorAll('.view-btn').forEach(b => {
+            const active = b.dataset.view === state.view;
+            b.className = `view-btn px-3 sm:px-4 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-1.5 ${active ? 'bg-[#A51E2D] text-[#FCF9F1]' : 'text-[#1C1A16] hover:bg-[#E6EDE1]'}`;
+          });
+          renderStatsAndCalendar();
+        });
+      });
+      document.getElementById('btnPrevPeriod').addEventListener('click', () => {
+        state.anchorDate = addDays(state.anchorDate, state.view === 'day' ? -1 : state.view === 'week' ? -7 : -30);
+        renderStatsAndCalendar();
+      });
+      document.getElementById('btnNextPeriod').addEventListener('click', () => {
+        state.anchorDate = addDays(state.anchorDate, state.view === 'day' ? 1 : state.view === 'week' ? 7 : 30);
+        renderStatsAndCalendar();
+      });
+      document.getElementById('btnToday').addEventListener('click', () => {
+        state.anchorDate = FIXED_TODAY_STR;
+        renderStatsAndCalendar();
+      });
+      document.getElementById('btnAdminToggle').addEventListener('click', () => {
+        if (state.isAdmin) {
+          state.isAdmin = false;
+          renderAll();
+          showToast('Admin oturumu kapatıldı.');
+        } else {
+          document.getElementById('pinInput').value = '';
+          openModal('pinModal');
+          setTimeout(() => document.getElementById('pinInput').focus(), 50);
+        }
+      });
+      document.getElementById('btnOpenAdminModal').addEventListener('click', () => openModal('adminModal'));
+      document.getElementById('btnConfirmPin').addEventListener('click', () => {
+        if (document.getElementById('pinInput').value === ADMIN_PIN) {
+          state.isAdmin = true;
+          closeModal('pinModal');
+          renderAll();
+          openModal('adminModal');
+          showToast('Admin girişi başarılı.');
+        } else {
+          showToast('Hatalı Admin şifresi!', 'warn');
+        }
+      });
+      document.getElementById('pinInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') document.getElementById('btnConfirmPin').click();
+      });
+      document.getElementById('btnSaveMatchDetail').addEventListener('click', () => {
+        const idx = state.matches.findIndex(m => m.id === state.activeDetailId);
+        if (idx === -1) return;
+        state.matches[idx].completed = document.getElementById('detailCompletedCheckbox').checked;
+        state.matches[idx].manualCompletedOverride = true;
+        state.matches[idx].note = document.getElementById('detailNoteInput').value.trim();
+        saveMatches();
+        renderAll();
+        closeModal('matchDetailModal');
+        showToast('Maç detayı kaydedildi.');
+      });
+      document.getElementById('btnToggleTennisEnded').addEventListener('click', () => {
+        state.tennisCourseEnded = !state.tennisCourseEnded;
+        saveTennisCourseEnded();
+        renderAll();
+        showToast(state.tennisCourseEnded ? 'Tenis kursu yeni kayıtları durduruldu.' : 'Tenis kursu tekrar aktif edildi.');
+      });
+      document.getElementById('manualMatchForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.matches.push({
+          id: `m_${Date.now()}`,
+          date: document.getElementById('mDate').value,
+          time: document.getElementById('mTime').value,
+          duty: document.getElementById('mDuty').value,
+          sport: document.getElementById('mSport').value,
+          home: document.getElementById('mHome').value.trim(),
+          away: document.getElementById('mAway').value.trim(),
+          venue: document.getElementById('mVenue').value.trim(),
+          note: '',
+          completed: false,
+          manualCompletedOverride: false
+        });
+        saveMatches();
+        renderAll();
+        e.target.reset();
+        document.getElementById('mDate').value = FIXED_TODAY_STR;
+        document.getElementById('mTime').value = '21:00';
+        showToast('Maç takvime eklendi.');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const payload = {
+          version: 'pala_v5',
+          exportedAt: new Date().toISOString(),
+          matches: state.matches,
+          emptyDayStatuses: state.emptyDayStatuses,
+          incompleteDays: state.incompleteDays,
+          tennisCourseEnded: state.tennisCourseEnded
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pala_yedek_${state.anchorDate}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON yedeği indirildi.');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const importedMatches = Array.isArray(data) ? data : (Array.isArray(data?.matches) ? data.matches : null);
+          if (!importedMatches) throw new Error('Geçersiz yedek dosyası');
+          state.matches = importedMatches;
+          if (!Array.isArray(data) && data.emptyDayStatuses && typeof data.emptyDayStatuses === 'object') {
+            state.emptyDayStatuses = data.emptyDayStatuses;
+            saveEmptyDayStatuses();
+          }
+          if (!Array.isArray(data) && data.incompleteDays && typeof data.incompleteDays === 'object') {
+            state.incompleteDays = data.incompleteDays;
+            saveIncompleteDays();
+          }
+          if (!Array.isArray(data) && typeof data.tennisCourseEnded === 'boolean') {
+            state.tennisCourseEnded = data.tennisCourseEnded;
+            saveTennisCourseEnded();
+          }
+          saveMatches();
+          renderAll();
+          showToast(`${importedMatches.length} maç yedekten yüklendi.`);
+        } catch (err) {
+          showToast(`JSON yükleme hatası: ${err.message}`, 'warn');
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('btnOpenAddModal').addEventListener('click', () => {
+        state.robotRows = [];
+        document.getElementById('robotRawInput').value = '';
+        document.getElementById('robotStatus').textContent = '✅ Hazır. Görsel yükleyin veya satırları ayrıştırın.';
+        renderRobotRows();
+        closeModal('adminModal');
+        openModal('addBatchModal');
+      });
+      document.getElementById('btnOpenScreenshotAdd').addEventListener('click', () => {
+        state.robotRows = [];
+        document.getElementById('robotRawInput').value = '';
+        document.getElementById('robotStatus').textContent = '✅ Görsel seçimi bekleniyor...';
+        renderRobotRows();
+        closeModal('adminModal');
+        openModal('addBatchModal');
+        setTimeout(() => document.getElementById('robotImageInput').click(), 100);
+      });
+
+      document.getElementById('btnOpenExcelImport').addEventListener('click', () => {
+        document.getElementById('excelFileInput').click();
+      });
+      document.getElementById('btnRobotExcelUpload').addEventListener('click', () => {
+        document.getElementById('excelFileInput').click();
+      });
+
+      function parseExcelTimestamp(val) {
+        if (val instanceof Date && !Number.isNaN(val.getTime())) {
+          const yyyy = val.getFullYear();
+          const mm = String(val.getMonth() + 1).padStart(2, '0');
+          const dd = String(val.getDate()).padStart(2, '0');
+          const hh = String(val.getHours()).padStart(2, '0');
+          const min = String(val.getMinutes()).padStart(2, '0');
+          return { isoDate: `${yyyy}-${mm}-${dd}`, time: `${hh}:${min}`, displayDate: `${dd}.${mm}.${yyyy} ${hh}:${min}` };
+        }
+        const s = String(val || '').trim();
+        let m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+        if (m) {
+          const [, yyyy, mm, dd, hh, min] = m;
+          return { isoDate: `${yyyy}-${mm}-${dd}`, time: `${hh}:${min}`, displayDate: `${dd}.${mm}.${yyyy} ${hh}:${min}` };
+        }
+        m = s.match(/^(\d{2})[./-](\d{2})[./-](\d{4})\s+(\d{2})[:.](\d{2})/);
+        if (m) {
+          const [, dd, mm, yyyy, hh, min] = m;
+          return { isoDate: `${yyyy}-${mm}-${dd}`, time: `${hh}:${min}`, displayDate: `${dd}.${mm}.${yyyy} ${hh}:${min}` };
+        }
+        return null;
+      }
+
+      async function handleExcelFile(file) {
+        const statusEl = document.getElementById('robotStatus');
+        try {
+          if (!window.XLSX) throw new Error('SheetJS (XLSX) yüklenemedi.');
+          const buf = await file.arrayBuffer();
+          const wb = window.XLSX.read(buf, { type: 'array', cellDates: true });
+          const sheetName = wb.SheetNames[0];
+          const ws = wb.Sheets[sheetName];
+          const jsonRows = window.XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+          const pick = (row, patterns) => {
+            const keys = Object.keys(row);
+            for (const p of patterns) {
+              const found = keys.find(k => p.test(k.trim()));
+              if (found && String(row[found]).trim() !== '') return row[found];
+            }
+            return '';
+          };
+
+          const parsed = [];
+          for (const row of jsonRows) {
+            const rawStart = pick(row, [/^game\s*start(\s*time)?$/i, /^tarih$/i, /^date$/i]);
+            const dt = parseExcelTimestamp(rawStart);
+            if (!dt) continue;
+
+            const home = String(pick(row, [/^competitor\s*1$/i, /^home$/i, /^ev\s*sahibi$/i])).trim();
+            const away = String(pick(row, [/^competitor\s*2$/i, /^away$/i, /^deplasman$/i])).trim();
+            if (!home) continue;
+
+            const venue = String(pick(row, [/^venue$/i, /^salon$/i, /^stadyum$/i])).trim() || 'Belirtilmedi';
+            const competition = String(pick(row, [/^competition$/i, /^lig$/i])).trim();
+            const rawSport = String(pick(row, [/^sport$/i, /^bran[şs]$/i])).trim();
+            let sport = '';
+            if (/basket/i.test(rawSport)) sport = 'Basketbol';
+            else if (/foot|soccer|futbol/i.test(rawSport)) sport = 'Futbol';
+            else if (/tennis|tenis/i.test(rawSport)) sport = 'Tenis';
+            else sport = inferSportFromText(`${competition} ${home} ${away} ${venue}`);
+
+            const rawDuty = String(pick(row, [/^coverage$/i, /^g[öo]rev$/i])).trim();
+            let duty = state.robotDuty;
+            if (/tv/i.test(rawDuty)) duty = 'TV Game';
+            else if (/venue|stadium|stadyum/i.test(rawDuty)) duty = 'Stadyum';
+
+            const duplicate = isDuplicateMatch(dt.isoDate, dt.time, home, away);
+            parsed.push({
+              date: dt.isoDate,
+              displayDate: dt.displayDate,
+              time: dt.time,
+              home,
+              away,
+              venue,
+              sport,
+              duty,
+              duplicate,
+              selected: !duplicate
+            });
+          }
+
+          state.robotRows = parsed;
+          closeModal('adminModal');
+          openModal('addBatchModal');
+          renderRobotRows();
+          statusEl.textContent = parsed.length
+            ? `✅ Excel'den ${parsed.length} maç yüklendi (${sheetName}).`
+            : '⚠️ Excel dosyasında uygun maç satırı bulunamadı.';
+          showToast(parsed.length ? `Excel'den ${parsed.length} maç aktarıldı.` : 'Excel içinde maç bulunamadı.', parsed.length ? 'info' : 'warn');
+        } catch (err) {
+          showToast(`Excel okuma hatası: ${err.message || 'Bilinmeyen hata'}`, 'warn');
+        }
+      }
+
+      document.getElementById('excelFileInput').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        await handleExcelFile(file);
+        e.target.value = '';
+      });
+
+      function preprocessImageForOcr(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            try {
+              const scale = img.width < 1400 ? 2 : 1;
+              const canvas = document.createElement('canvas');
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+              const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const d = imgData.data;
+              const contrast = 1.25;
+              const intercept = 128 * (1 - contrast);
+              for (let i = 0; i < d.length; i += 4) {
+                const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                const v = Math.max(0, Math.min(255, gray * contrast + intercept));
+                d[i] = d[i + 1] = d[i + 2] = v;
+              }
+              ctx.putImageData(imgData, 0, 0);
+              URL.revokeObjectURL(url);
+              canvas.toBlob(blob => {
+                if (blob) resolve(blob);
+                else reject(new Error('Görsel işlenemedi.'));
+              }, 'image/png');
+            } catch (err) {
+              URL.revokeObjectURL(url);
+              reject(err);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Görsel yüklenemedi.'));
+          };
+          img.src = url;
+        });
+      }
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = String(reader.result || '');
+            resolve(res.split(',')[1] || '');
+          };
+          reader.onerror = () => reject(new Error('Base64 dönüştürme hatası.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function extractMatchesWithGeminiVision(file, apiKey) {
+        const base64Data = await fileToBase64(file);
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const prompt = 'Extract every match row from this sports fixture table image. Ignore flags, IDs, and extra columns. Return ONLY a valid JSON array of objects with exact keys: "date" (YYYY-MM-DD), "time" (HH:mm), "home" (Competitor 1), "away" (Competitor 2), "venue" (Venue), "sport" ("Futbol", "Basketbol", or "Tenis"). No markdown fences or extra text.';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: file.type || 'image/png', data: base64Data } }
+              ]
+            }]
+          })
+        });
+        if (!res.ok) throw new Error(`Gemini API HTTP ${res.status}`);
+        const json = await res.json();
+        const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = raw.replace(/```json\s*|```/gi, '').trim();
+        const arr = JSON.parse(cleaned);
+        if (!Array.isArray(arr)) throw new Error('Geçersiz AI JSON yanıtı.');
+        return arr.map(item => {
+          const date = String(item.date || FIXED_TODAY_STR).trim();
+          const time = String(item.time || '20:00').trim();
+          const [y, m, d] = date.split('-');
+          const home = String(item.home || '').trim();
+          const away = String(item.away || '').trim();
+          const venue = String(item.venue || 'Belirtilmedi').trim();
+          const sport = ['Futbol', 'Basketbol', 'Tenis'].includes(item.sport) ? item.sport : inferSportFromText(`${home} ${away} ${venue}`);
+          const duplicate = isDuplicateMatch(date, time, home, away);
+          return {
+            date,
+            displayDate: `${d}.${m}.${y} ${time}`,
+            time,
+            home,
+            away,
+            venue,
+            sport,
+            duty: state.robotDuty,
+            duplicate,
+            selected: !duplicate
+          };
+        }).filter(r => r.home);
+      }
+
+      document.getElementById('robotDutyTv').addEventListener('click', () => {
+        state.robotDuty = 'TV Game';
+        document.getElementById('robotDutyTv').className = 'px-4 py-2 text-xs font-extrabold bg-[#EA580C] text-white cursor-pointer inline-flex items-center gap-1.5';
+        document.getElementById('robotDutyStadium').className = 'px-4 py-2 text-xs font-extrabold text-[#1C1A16] hover:bg-[#F3ECDD] cursor-pointer inline-flex items-center gap-1.5';
+      });
+      document.getElementById('robotDutyStadium').addEventListener('click', () => {
+        state.robotDuty = 'Stadyum';
+        document.getElementById('robotDutyStadium').className = 'px-4 py-2 text-xs font-extrabold bg-[#0F5138] text-[#FCF9F1] cursor-pointer inline-flex items-center gap-1.5';
+        document.getElementById('robotDutyTv').className = 'px-4 py-2 text-xs font-extrabold text-[#1C1A16] hover:bg-[#F3ECDD] cursor-pointer inline-flex items-center gap-1.5';
+      });
+      document.getElementById('robotApiKey').value = localStorage.getItem(ROBOT_KEY_STORAGE) || '';
+      document.getElementById('robotApiKey').addEventListener('input', e => {
+        localStorage.setItem(ROBOT_KEY_STORAGE, e.target.value.trim());
+      });
+
+      document.getElementById('robotImageInput').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const statusEl = document.getElementById('robotStatus');
+        const imgBadge = document.getElementById('robotImageBadge');
+        try {
+          imgBadge.textContent = `📎 ${file.name}`;
+          imgBadge.classList.remove('hidden');
+          const apiKey = document.getElementById('robotApiKey').value.trim();
+
+          if (apiKey) {
+            statusEl.textContent = '✨ Gemini Vision AI ile tablo ayrıştırılıyor...';
+            const aiRows = await extractMatchesWithGeminiVision(file, apiKey);
+            state.robotRows = aiRows;
+            document.getElementById('robotRawInput').value = aiRows.map(r => `${r.displayDate} | ${r.home} | ${r.away} | ${r.venue}`).join('\n');
+            renderRobotRows();
+            statusEl.textContent = aiRows.length
+              ? `✅ Gemini Vision AI ${aiRows.length} maçı ayrıştırdı.`
+              : '⚠️ Görselde maç satırı bulunamadı.';
+          } else {
+            if (!window.Tesseract) throw new Error('Tesseract.js yüklenemedi.');
+            statusEl.textContent = '⏳ Görsel ön işleniyor ve okunuyor (Tesseract.js OCR)...';
+            const processedBlob = await preprocessImageForOcr(file);
+            const result = await window.Tesseract.recognize(processedBlob, 'eng', { tessedit_pageseg_mode: '4' });
+            const text = result?.data?.text || '';
+            document.getElementById('robotRawInput').value = text.trim();
+            parseRobotInput(text);
+          }
+        } catch (err) {
+          statusEl.textContent = `⚠️ Görsel okunamadı: ${err.message || 'Bilinmeyen hata'}`;
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('btnRobotParse').addEventListener('click', () => {
+        parseRobotInput(document.getElementById('robotRawInput').value);
+      });
+      document.getElementById('btnRobotAiComplete').addEventListener('click', () => {
+        const rows = parseRobotInput(document.getElementById('robotRawInput').value);
+        showToast(rows.length ? `Yerel akıllı ayrıştırıcı ${rows.length} maçı tamamladı.` : 'Ayrıştırılacak maç bulunamadı.', rows.length ? 'info' : 'warn');
+      });
+      document.getElementById('btnRobotAddSelected').addEventListener('click', () => {
+        let added = 0;
+        state.robotRows.forEach((row, idx) => {
+          if (row.selected && !row.duplicate && addRobotRowToMatches(idx, true)) added++;
+        });
+        if (added > 0) {
+          saveMatches();
+          renderAll();
+          renderRobotRows();
+          showToast(`${added} seçili maç takvime eklendi.`);
+        } else {
+          showToast('Eklenecek seçili yeni maç yok.', 'warn');
+        }
+      });
+      document.getElementById('btnSyncSupabase').addEventListener('click', async () => {
+        await pushDayStatesToSupabase().catch(() => {});
+        await pullDayStatesFromSupabase();
+        const result = await pullMatchesFromSupabase();
+        showToast(result.ok ? `Supabase verileri eşitlendi (${result.count} maç).` : `Supabase bağlantı hatası (${result.status}).`, result.ok ? 'info' : 'warn');
+      });
+      document.getElementById('btnResetDemoData').addEventListener('click', () => {
+        state.matches = structuredClone(DEFAULT_MATCHES);
+        state.emptyDayStatuses = {};
+        state.incompleteDays = {};
+        saveMatches();
+        saveEmptyDayStatuses();
+        saveIncompleteDays();
+        renderAll();
+        showToast('Varsayılan takvim geri yüklendi.');
+      });
+
+      document.getElementById('btnSnapshotDownload').addEventListener('click', () => {
+        openModal('snapshotPeriodModal');
+      });
+
+      document.querySelectorAll('[data-snapshot-period]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const periodView = btn.dataset.snapshotPeriod;
+          closeModal('snapshotPeriodModal');
+          await generateSnapshotForPeriod(periodView);
+        });
+      });
+
+      async function generateSnapshotForPeriod(periodView) {
+        const previewImg = document.getElementById('snapshotPreviewImg');
+        const loadingEl = document.getElementById('snapshotLoading');
+        const downloadBtn = document.getElementById('btnConfirmSnapshotDownload');
+        const subtitleEl = document.getElementById('snapshotPeriodSubtitle');
+
+        previewImg.classList.add('hidden');
+        previewImg.removeAttribute('src');
+        loadingEl.classList.remove('hidden');
+        downloadBtn.disabled = true;
+        openModal('snapshotModal');
+
+        try {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+          const dates = getVisibleDatesForView(periodView, state.anchorDate);
+          const allEntries = getAllEntriesForDates(dates);
+          const nowMs = Date.now();
+          const groups = dates
+            .map(iso => ({
+              iso,
+              dt: parseIsoDate(iso),
+              items: allEntries.filter(m => getEffectiveCalendarDate(m) === iso).sort(compareMatchesInDay),
+              emptyStatus: state.emptyDayStatuses[iso] || '',
+              incompleteNote: Boolean(state.incompleteDays[iso])
+            }))
+            .filter(g => periodView === 'week' || periodView === 'day' || g.items.length > 0 || Boolean(g.emptyStatus) || g.incompleteNote);
+
+          const W = 900;
+          const PAD_X = 48;
+          const CARD_W = W - PAD_X * 2;
+          const DAY_HEADER_H = 44;
+          const ROW_H = 74;
+          const ROW_GAP = 10;
+          const GROUP_GAP = 22;
+
+          let bodyH = 0;
+          groups.forEach(g => {
+            if (g.items.length > 0) {
+              bodyH += DAY_HEADER_H + 10 + g.items.length * ROW_H + (g.items.length - 1) * ROW_GAP + GROUP_GAP;
+            } else {
+              bodyH += DAY_HEADER_H + 10 + 52 + GROUP_GAP;
+            }
+          });
+          if (!groups.length) bodyH = 120;
+
+          const HEADER_H = 166;
+          const FOOTER_H = 76;
+          const H = Math.max(920, HEADER_H + bodyH + FOOTER_H);
+          const scale = 2;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = W * scale;
+          canvas.height = H * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+
+          ctx.fillStyle = '#F3ECDD';
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.strokeStyle = '#0F5138';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(14, 14, W - 28, H - 28);
+          ctx.strokeStyle = '#9DB3A2';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(22, 22, W - 44, H - 44);
+
+          const hX = 24, hY = 24, hW = W - 48, hH = 118;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(hX, hY, hW, hH);
+          ctx.clip();
+
+          const hGrad = ctx.createLinearGradient(hX, hY, hX + hW, hY + hH);
+          hGrad.addColorStop(0, '#082F21');
+          hGrad.addColorStop(0.50, '#0F5138');
+          hGrad.addColorStop(0.80, '#1B3B31');
+          hGrad.addColorStop(1, '#4F1A22');
+          ctx.fillStyle = hGrad;
+          ctx.fillRect(hX, hY, hW, hH);
+
+          ctx.strokeStyle = 'rgba(252, 249, 241, 0.045)';
+          ctx.lineWidth = 1.2;
+          for (let d = -hH; d < hW + hH; d += 26) {
+            ctx.beginPath();
+            ctx.moveTo(hX + d, hY + hH);
+            ctx.lineTo(hX + d + hH * 0.55, hY);
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(hX + hW * 0.62, hY + hH);
+          ctx.lineTo(hX + hW * 0.72, hY);
+          ctx.lineTo(hX + hW * 0.84, hY);
+          ctx.lineTo(hX + hW * 0.74, hY + hH);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(165, 30, 45, 0.16)';
+          ctx.fill();
+
+          const cX = hX + hW - 115;
+          const cY = hY + hH / 2;
+          ctx.save();
+          ctx.translate(cX, cY);
+          ctx.rotate(Math.PI / 4);
+          ctx.strokeStyle = 'rgba(252, 249, 241, 0.13)';
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(-42, -42, 84, 84);
+          ctx.strokeStyle = 'rgba(252, 249, 241, 0.09)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(-26, -26, 52, 52);
+          ctx.restore();
+          ctx.restore();
+
+          ctx.fillStyle = '#A51E2D';
+          ctx.fillRect(hX, hY, 6, hH);
+
+          const titleText = periodView === 'day' ? 'Günlük Maç Programı' : periodView === 'month' ? 'Aylık Maç Programı' : 'Haftalık Maç Programı';
+          subtitleEl.textContent = `${titleText} · Mobil uyumlu önizleme`;
+
+          ctx.fillStyle = '#FCF9F1';
+          ctx.fillRect(W / 2 - 115, hY + 14, 230, 22);
+          ctx.strokeStyle = '#A51E2D';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(W / 2 - 115, hY + 14, 230, 22);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#A51E2D';
+          ctx.font = '800 10.5px Archivo, system-ui, sans-serif';
+          ctx.fillText('PALA BUGÜN NEREDE?', W / 2, hY + 29);
+
+          ctx.fillStyle = '#FCF9F1';
+          ctx.font = '900 38px "Playfair Display", Georgia, serif';
+          ctx.fillText(titleText, W / 2, hY + 76);
+
+          const first = parseIsoDate(dates[0]);
+          const last = parseIsoDate(dates[dates.length - 1]);
+          const rangeText = periodView === 'day'
+            ? `${first.getDate()} ${MONTHS_TR[first.getMonth()].toUpperCase()} ${first.getFullYear()}`
+            : periodView === 'month'
+              ? `${MONTHS_TR[first.getMonth()].toUpperCase()} ${first.getFullYear()}`
+              : `${first.getDate()} ${MONTHS_TR[first.getMonth()].toUpperCase()} – ${last.getDate()} ${MONTHS_TR[last.getMonth()].toUpperCase()} ${last.getFullYear()}`;
+
+          ctx.fillStyle = '#F3ECDD';
+          ctx.font = '700 13px Archivo, system-ui, sans-serif';
+          ctx.fillText(rangeText, W / 2, hY + 102);
+
+          let curY = HEADER_H;
+          ctx.textAlign = 'left';
+
+          if (!groups.length) {
+            ctx.fillStyle = '#FCF9F1';
+            ctx.fillRect(PAD_X, curY, CARD_W, 74);
+            ctx.strokeStyle = '#9DB3A2';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(PAD_X, curY, CARD_W, 74);
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#625C4F';
+            ctx.font = '700 18px Archivo, system-ui, sans-serif';
+            ctx.fillText('Bu dönem için kayıtlı maç bulunmuyor.', W / 2, curY + 43);
+            ctx.textAlign = 'left';
+          } else {
+            groups.forEach(group => {
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(PAD_X, curY, CARD_W, DAY_HEADER_H);
+              ctx.clip();
+
+              const dGrad = ctx.createLinearGradient(PAD_X, curY, PAD_X + CARD_W, curY);
+              dGrad.addColorStop(0, '#DCEAD9');
+              dGrad.addColorStop(0.46, '#F7F1E3');
+              dGrad.addColorStop(0.78, '#FDEBD8');
+              dGrad.addColorStop(1, '#F4D5D9');
+              ctx.fillStyle = dGrad;
+              ctx.fillRect(PAD_X, curY, CARD_W, DAY_HEADER_H);
+
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+              ctx.lineWidth = 1;
+              for (let d = -DAY_HEADER_H; d < CARD_W + DAY_HEADER_H; d += 22) {
+                ctx.beginPath();
+                ctx.moveTo(PAD_X + d, curY + DAY_HEADER_H);
+                ctx.lineTo(PAD_X + d + DAY_HEADER_H * 0.65, curY);
+                ctx.stroke();
+              }
+
+              ctx.beginPath();
+              ctx.moveTo(PAD_X + CARD_W * 0.68, curY + DAY_HEADER_H);
+              ctx.lineTo(PAD_X + CARD_W * 0.74, curY);
+              ctx.lineTo(PAD_X + CARD_W * 0.86, curY);
+              ctx.lineTo(PAD_X + CARD_W * 0.80, curY + DAY_HEADER_H);
+              ctx.closePath();
+              ctx.fillStyle = 'rgba(234, 88, 12, 0.14)';
+              ctx.fill();
+
+              ctx.beginPath();
+              ctx.moveTo(PAD_X + CARD_W * 0.84, curY + DAY_HEADER_H);
+              ctx.lineTo(PAD_X + CARD_W * 0.90, curY);
+              ctx.lineTo(PAD_X + CARD_W, curY);
+              ctx.lineTo(PAD_X + CARD_W, curY + DAY_HEADER_H);
+              ctx.closePath();
+              ctx.fillStyle = 'rgba(165, 30, 45, 0.16)';
+              ctx.fill();
+              ctx.restore();
+
+              ctx.strokeStyle = '#2D6A4F';
+              ctx.lineWidth = 1.5;
+              ctx.strokeRect(PAD_X, curY, CARD_W, DAY_HEADER_H);
+              ctx.fillStyle = '#A51E2D';
+              ctx.fillRect(PAD_X, curY, 6, DAY_HEADER_H);
+
+              ctx.save();
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = '#A51E2D';
+              ctx.font = 'italic 900 16px Archivo, system-ui, sans-serif';
+              ctx.fillText('//', PAD_X + 18, curY + DAY_HEADER_H / 2 + 0.5);
+
+              ctx.fillStyle = '#0F5138';
+              ctx.font = '900 15px "Playfair Display", Georgia, serif';
+              const dayName = DAYS_TR[group.dt.getDay()];
+              ctx.fillText(dayName, PAD_X + 40, curY + DAY_HEADER_H / 2 + 0.5);
+              const dayW = ctx.measureText(dayName).width;
+
+              ctx.fillStyle = '#625C4F';
+              ctx.font = '700 13px Archivo, system-ui, sans-serif';
+              const dateText = `•  ${group.dt.getDate()} ${MONTHS_TR[group.dt.getMonth()].toUpperCase()} ${group.dt.getFullYear()}`;
+              ctx.fillText(dateText, PAD_X + 48 + dayW, curY + DAY_HEADER_H / 2 + 0.5);
+              if (group.incompleteNote) {
+                const dateW = ctx.measureText(dateText).width;
+                const badgeText = 'Maçların tamamı yazılmadı.';
+                ctx.font = '800 9.5px Archivo, system-ui, sans-serif';
+                const badgeTextW = ctx.measureText(badgeText).width;
+                const badgeW = Math.ceil(badgeTextW + 28);
+                const maxBadgeX = PAD_X + CARD_W - 94 - badgeW;
+                const badgeX = Math.min(PAD_X + 60 + dayW + dateW, maxBadgeX);
+                if (badgeX > PAD_X + 20) {
+                  ctx.fillStyle = '#FEF9C3';
+                  ctx.fillRect(badgeX, curY + 11, badgeW, 22);
+                  ctx.strokeStyle = '#CA8A04';
+                  ctx.lineWidth = 1;
+                  ctx.strokeRect(badgeX, curY + 11, badgeW, 22);
+                  ctx.fillStyle = '#713F12';
+                  ctx.font = '800 9.5px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", Archivo, system-ui, sans-serif';
+                  ctx.fillText(`📝 ${badgeText}`, badgeX + 8, curY + DAY_HEADER_H / 2 + 0.5);
+                }
+              }
+              ctx.restore();
+
+              ctx.fillStyle = '#0F5138';
+              ctx.fillRect(PAD_X + CARD_W - 86, curY + 10, 74, 24);
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#FCF9F1';
+              ctx.font = '800 10.5px Archivo, system-ui, sans-serif';
+              ctx.fillText(`${group.items.length} MAÇ`, PAD_X + CARD_W - 49, curY + 26);
+              ctx.textAlign = 'left';
+
+              curY += DAY_HEADER_H + 10;
+
+              if (!group.items.length) {
+                ctx.fillStyle = '#FCF9F1';
+                ctx.fillRect(PAD_X, curY, CARD_W, 52);
+                ctx.strokeStyle = '#9DB3A2';
+                ctx.lineWidth = 1.25;
+                ctx.strokeRect(PAD_X, curY, CARD_W, 52);
+                ctx.save();
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = group.emptyStatus ? '#A51E2D' : '#625C4F';
+                ctx.font = '700 13px Archivo, system-ui, sans-serif';
+                ctx.fillText(`ℹ️  ${group.emptyStatus || 'Bu gün için kayıtlı maç bulunmuyor.'}`, PAD_X + 18, curY + 26);
+                ctx.restore();
+                curY += 52 + GROUP_GAP;
+                return;
+              }
+
+              group.items.forEach(m => {
+                const overnight = isOvernightTime(m.time);
+                const completed = isEntryCompleted(m, nowMs);
+                const isTennis = m.sport === 'Tenis';
+                const isBasket = m.sport === 'Basketbol';
+                const sportIcon = m.sport === 'Futbol' ? '⚽' : isTennis ? '🎾' : '🏀';
+                const isTv = m.duty === 'TV Game';
+
+                ctx.fillStyle = '#FCF9F1';
+                ctx.fillRect(PAD_X, curY, CARD_W, ROW_H);
+                ctx.strokeStyle = '#9DB3A2';
+                ctx.lineWidth = 1.25;
+                ctx.strokeRect(PAD_X, curY, CARD_W, ROW_H);
+
+                const slotW = 104;
+                const cut = 14;
+                ctx.beginPath();
+                ctx.moveTo(PAD_X, curY);
+                ctx.lineTo(PAD_X + slotW, curY);
+                ctx.lineTo(PAD_X + slotW - cut, curY + ROW_H);
+                ctx.lineTo(PAD_X, curY + ROW_H);
+                ctx.closePath();
+
+                const sGrad = ctx.createLinearGradient(PAD_X, curY, PAD_X + slotW, curY + ROW_H);
+                if (isBasket) {
+                  sGrad.addColorStop(0, '#EA580C');
+                  sGrad.addColorStop(1, '#C2410C');
+                } else if (isTennis) {
+                  sGrad.addColorStop(0, '#FEF08A');
+                  sGrad.addColorStop(1, '#FDE047');
+                } else {
+                  sGrad.addColorStop(0, '#15803D');
+                  sGrad.addColorStop(1, '#0F5138');
+                }
+                ctx.fillStyle = sGrad;
+                ctx.fill();
+
+                ctx.save();
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = isTennis ? '#1C1A16' : '#FFFFFF';
+                ctx.font = '900 20px Archivo, system-ui, sans-serif';
+                ctx.fillText(m.time, PAD_X + (slotW - cut / 2) / 2, curY + ROW_H / 2 + 0.5);
+                ctx.restore();
+
+                const drawCanvasEmblem = (cx, cy, r, name, sport) => {
+                  const isTennisCourse = sport === 'Tenis' || /tenis\s*kursu/i.test(String(name || ''));
+                  const [c1, c2] = isTennisCourse ? ['#CA8A04', '#FEF08A'] : pickRandomClubPalette(name);
+                  const side = r * 1.85;
+                  const x0 = cx - side / 2;
+                  const y0 = cy - side / 2;
+                  ctx.save();
+                  ctx.fillStyle = '#1C1A16';
+                  ctx.fillRect(x0, y0, side, side);
+
+                  ctx.beginPath();
+                  ctx.moveTo(x0 + 1.5, y0 + 1.5);
+                  ctx.lineTo(x0 + side - 1.5, y0 + 1.5);
+                  ctx.lineTo(x0 + 1.5, y0 + side - 1.5);
+                  ctx.closePath();
+                  ctx.fillStyle = c1;
+                  ctx.fill();
+
+                  ctx.beginPath();
+                  ctx.moveTo(x0 + side - 1.5, y0 + 1.5);
+                  ctx.lineTo(x0 + side - 1.5, y0 + side - 1.5);
+                  ctx.lineTo(x0 + 1.5, y0 + side - 1.5);
+                  ctx.closePath();
+                  ctx.fillStyle = c2;
+                  ctx.fill();
+
+                  ctx.strokeStyle = '#1C1A16';
+                  ctx.lineWidth = 1.8;
+                  ctx.strokeRect(x0, y0, side, side);
+
+                  const ir = r * 0.48;
+                  ctx.beginPath();
+                  ctx.moveTo(cx, cy - ir);
+                  ctx.lineTo(cx + ir, cy);
+                  ctx.lineTo(cx, cy + ir);
+                  ctx.lineTo(cx - ir, cy);
+                  ctx.closePath();
+                  ctx.fillStyle = '#1C1A16';
+                  ctx.fill();
+                  ctx.strokeStyle = '#FCF9F1';
+                  ctx.lineWidth = 1.1;
+                  ctx.stroke();
+                  ctx.restore();
+                };
+
+                const titleCenterY = curY + 26;
+                let cursorX = PAD_X + slotW + 14;
+                const maxRightX = PAD_X + CARD_W - 86;
+
+                ctx.save();
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#1C1A16';
+                ctx.font = '900 17px Archivo, system-ui, sans-serif';
+
+                const embR = 10;
+                const embGap = 6;
+                const homeName = String(m.home || '');
+                const awayName = String(m.away || '');
+                const vsText = '  VS  ';
+
+                drawCanvasEmblem(cursorX + embR, titleCenterY, embR, homeName, m.sport);
+                cursorX += embR * 2 + embGap;
+
+                if (awayName) {
+                  const vsW = ctx.measureText(vsText).width;
+                  const homeW = ctx.measureText(homeName).width;
+                  const awayW = ctx.measureText(awayName).width;
+                  const totalNeeded = homeW + vsW + embR * 2 + embGap + awayW;
+                  const avail = Math.max(40, maxRightX - cursorX);
+                  const ratio = totalNeeded > avail ? avail / totalNeeded : 1;
+
+                  const drawHomeW = Math.min(homeW, homeW * ratio);
+                  ctx.fillText(homeName, cursorX, titleCenterY + 0.5, drawHomeW);
+                  cursorX += drawHomeW;
+
+                  ctx.fillStyle = '#A51E2D';
+                  ctx.font = '900 12px Archivo, system-ui, sans-serif';
+                  const drawVsW = ctx.measureText(vsText).width;
+                  ctx.fillText(vsText, cursorX, titleCenterY + 0.5);
+                  cursorX += drawVsW;
+
+                  drawCanvasEmblem(cursorX + embR, titleCenterY, embR, awayName, m.sport);
+                  cursorX += embR * 2 + embGap;
+
+                  ctx.fillStyle = '#1C1A16';
+                  ctx.font = '900 17px Archivo, system-ui, sans-serif';
+                  ctx.fillText(awayName, cursorX, titleCenterY + 0.5, Math.max(20, maxRightX - cursorX));
+                } else {
+                  ctx.fillText(homeName, cursorX, titleCenterY + 0.5, Math.max(40, maxRightX - cursorX));
+                }
+                ctx.restore();
+
+                const dutyLabel = isTv ? 'TV GAME' : 'STADYUM';
+                const dutyW = isTv ? 66 : 70;
+                ctx.fillStyle = isTv ? '#FFF0E5' : '#E6EDE1';
+                ctx.fillRect(PAD_X + slotW + 14, curY + 45, dutyW, 20);
+                ctx.strokeStyle = isTv ? '#EA580C' : '#0F5138';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(PAD_X + slotW + 14, curY + 45, dutyW, 20);
+
+                ctx.save();
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = isTv ? '#9A3412' : '#0F5138';
+                ctx.font = '800 9.5px Archivo, system-ui, sans-serif';
+                ctx.fillText(dutyLabel, PAD_X + slotW + 14 + dutyW / 2, curY + 55.5);
+                ctx.restore();
+
+                let subX = PAD_X + slotW + 14 + dutyW + 10;
+                const subMaxX = PAD_X + CARD_W - 86;
+                if (overnight) {
+                  const nightW = 86;
+                  ctx.fillStyle = '#1E3A8A';
+                  ctx.fillRect(subX, curY + 45, nightW, 20);
+                  ctx.strokeStyle = '#0F172A';
+                  ctx.lineWidth = 1;
+                  ctx.strokeRect(subX, curY + 45, nightW, 20);
+
+                  ctx.save();
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillStyle = '#FFFFFF';
+                  ctx.font = '800 9.5px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", Archivo, system-ui, sans-serif';
+                  ctx.fillText('🌙 Gece Maçı', subX + nightW / 2, curY + 55.5);
+                  ctx.restore();
+                  subX += nightW + 10;
+                }
+
+                const subText = `•  ${String(m.venue || 'Belirtilmedi')}`;
+                ctx.save();
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#625C4F';
+                ctx.font = '600 12px Archivo, system-ui, sans-serif';
+                ctx.fillText(subText, subX, curY + 55.5, Math.max(40, subMaxX - subX));
+                ctx.restore();
+
+                const iconBoxX = PAD_X + CARD_W - 76;
+                const iconBoxY = curY + 12;
+                ctx.fillStyle = '#F3ECDD';
+                ctx.fillRect(iconBoxX, iconBoxY, 60, 34);
+                ctx.strokeStyle = '#9DB3A2';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(iconBoxX, iconBoxY, 60, 34);
+                ctx.save();
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.font = '19px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", Archivo, sans-serif';
+                ctx.fillText(sportIcon, iconBoxX + 30, iconBoxY + 18);
+                ctx.restore();
+
+                if (completed) {
+                  ctx.fillStyle = '#E6EDE1';
+                  ctx.fillRect(iconBoxX, iconBoxY + 36, 60, 14);
+                  ctx.strokeStyle = '#0F5138';
+                  ctx.lineWidth = 0.8;
+                  ctx.strokeRect(iconBoxX, iconBoxY + 36, 60, 14);
+                  ctx.save();
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillStyle = '#0F5138';
+                  ctx.font = '800 7.5px Archivo, system-ui, sans-serif';
+                  ctx.fillText('TAMAMLANDI', iconBoxX + 30, iconBoxY + 43.5);
+                  ctx.restore();
+                }
+
+                curY += ROW_H + ROW_GAP;
+              });
+
+              curY += GROUP_GAP - ROW_GAP;
+            });
+          }
+
+          ctx.strokeStyle = '#0F5138';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(PAD_X, H - 56);
+          ctx.lineTo(PAD_X + CARD_W, H - 56);
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0F5138';
+          ctx.font = '800 12px Archivo, system-ui, sans-serif';
+          ctx.fillText(`${titleText.toUpperCase()}  •  ⚽ FUTBOL   🏀 BASKETBOL   🎾 TENİS   •  TSİ`, W / 2, H - 32);
+
+          const dataUrl = canvas.toDataURL('image/png');
+          window.__lastSnapshotDataUrl = dataUrl;
+          window.__lastSnapshotPeriod = periodView;
+          previewImg.src = dataUrl;
+          loadingEl.classList.add('hidden');
+          previewImg.classList.remove('hidden');
+          downloadBtn.disabled = false;
+        } catch (_) {
+          closeModal('snapshotModal');
+          showToast('PNG önizlemesi oluşturulurken hata oluştu.', 'warn');
+        }
+      }
+
+      document.getElementById('btnConfirmSnapshotDownload').addEventListener('click', () => {
+        if (!window.__lastSnapshotDataUrl) return;
+        const periodTag = window.__lastSnapshotPeriod || state.view;
+        const a = document.createElement('a');
+        a.href = window.__lastSnapshotDataUrl;
+        a.download = `pala_bugun_nerede_${periodTag}_${state.anchorDate}.png`;
+        a.click();
+        showToast('PNG poster indirildi.');
+      });
+
+      document.getElementById('btnTransferPhone').addEventListener('click', () => {
+        const dates = getVisibleDates();
+        const lines = ['PALA BUGÜN NEREDE?', ''];
+        dates.forEach(iso => {
+          const dayEntries = getAllEntriesForDates([iso])
+            .filter(m => getEffectiveCalendarDate(m) === iso)
+            .sort(compareMatchesInDay);
+          if (!dayEntries.length) return;
+          lines.push(`📅 ${formatDateTr(iso)}`);
+          dayEntries.forEach(m => {
+            lines.push(`  • ${m.time} | ${m.duty} | ${m.home}${m.away ? ' - ' + m.away : ''} (${m.venue})`);
+          });
+        });
+        document.getElementById('phoneSummaryText').value = lines.join('\n');
+        openModal('phoneModal');
+      });
+
+      document.getElementById('btnCopyPhoneText').addEventListener('click', async () => {
+        const ta = document.getElementById('phoneSummaryText');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(ta.value);
+          else { ta.select(); document.execCommand('copy'); }
+        } catch (_) { ta.select(); document.execCommand('copy'); }
+        showToast('Takvim özeti panoya kopyalandı.');
+      });
+
+      function escapeIcsText(str) {
+        return String(str || '')
+          .replace(/\\/g, '\\\\')
+          .replace(/;/g, '\\;')
+          .replace(/,/g, '\\,')
+          .replace(/\r?\n/g, '\\n');
+      }
+
+      function buildCalendarIcsContent(platform) {
+        const dates = getVisibleDates();
+        const entries = getAllEntriesForDates(dates)
+          .filter(m => dates.includes(getEffectiveCalendarDate(m)))
+          .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+        const dtStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          `PRODID:-//PALA BUGUN NEREDE//${platform.toUpperCase()}//TR`,
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'X-WR-CALNAME:PALA Bugun Nerede'
+        ];
+
+        entries.forEach((m, idx) => {
+          const [y, mo, d] = String(m.date || FIXED_TODAY_STR).split('-');
+          const [hh, mm] = String(m.time || '20:00').split(':');
+          const startDate = new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(hh) - 3, Number(mm) || 0, 0));
+          const durationHours = getAutoDurationHours(m);
+          const endDate = new Date(startDate.getTime() + durationHours * 3600000);
+          const fmtUtc = dt => dt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+          const summary = m.away ? `${m.home} vs ${m.away}` : m.home;
+          const desc = `${m.duty} • ${m.sport}${m.note ? ' • ' + m.note : ''} (${platform === 'iphone' ? 'iPhone' : 'Android'})`;
+
+          lines.push(
+            'BEGIN:VEVENT',
+            `UID:pala-${escapeIcsText(m.id || idx)}-${y}${mo}${d}@palabugunnerede`,
+            `DTSTAMP:${dtStamp}`,
+            `DTSTART:${fmtUtc(startDate)}`,
+            `DTEND:${fmtUtc(endDate)}`,
+            `SUMMARY:${escapeIcsText(summary)}`,
+            `LOCATION:${escapeIcsText(m.venue || '')}`,
+            `DESCRIPTION:${escapeIcsText(desc)}`,
+            'END:VEVENT'
+          );
+        });
+
+        lines.push('END:VCALENDAR');
+        return lines.join('\r\n');
+      }
+
+      function downloadCalendarIcs(platform) {
+        const icsContent = buildCalendarIcsContent(platform);
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pala_takvim_${platform}_${state.anchorDate}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(platform === 'iphone' ? 'iPhone takvim dosyası (.ics) indirildi.' : 'Android takvim dosyası (.ics) indirildi.');
+      }
+
+      document.getElementById('btnOpenAndroidCalendarPopup').addEventListener('click', () => {
+        openModal('androidCalendarModal');
+      });
+      document.getElementById('btnOpenIphoneCalendarPopup').addEventListener('click', () => {
+        openModal('iphoneCalendarModal');
+      });
+      document.getElementById('btnDownloadAndroidIcs').addEventListener('click', () => {
+        downloadCalendarIcs('android');
+        closeModal('androidCalendarModal');
+      });
+      document.getElementById('btnDownloadIphoneIcs').addEventListener('click', () => {
+        downloadCalendarIcs('iphone');
+        closeModal('iphoneCalendarModal');
+      });
+
+      renderAll();
+      pullMatchesFromSupabase().catch(() => {});
+      pullDayStatesFromSupabase().catch(() => {});
+    })();
+  </script>
+</body>
+</html>
