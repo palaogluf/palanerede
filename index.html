@@ -1047,6 +1047,7 @@
       const SUPABASE_ANON_KEY = "sb_publishable_r8AVcOUuq8uVioFMzCvUBw_rKzyLQL5";
       const SUPABASE_TABLE = "pala_fixtures";
       const SUPABASE_STATES_TABLE = "pala_day_states";
+      const STATES_FALLBACK_ID = "__pala_day_states__";
 
       const STORAGE_KEY = 'pala_bugun_nerede_matches_v5';
       const EMPTY_DAY_KEY = 'pala_bugun_nerede_empty_days_v1';
@@ -1380,21 +1381,53 @@
       }
 
       async function pushDayStatesToSupabase() {
-        const payload = {
-          id: 'default',
+        const stateObj = {
           empty_day_statuses: state.emptyDayStatuses,
           incomplete_days: state.incompleteDays,
           tennis_course_ended: Boolean(state.tennisCourseEnded)
         };
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_STATES_TABLE}`, {
+        const payload = {
+          id: 'default',
+          ...stateObj
+        };
+        let ok = false;
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_STATES_TABLE}`, {
+            method: 'POST',
+            headers: getSupabaseHeaders({
+              'Content-Type': 'application/json',
+              Prefer: 'resolution=merge-duplicates'
+            }),
+            body: JSON.stringify([payload])
+          });
+          ok = res.ok;
+        } catch (_) {}
+
+        // pala_day_states tablosu yoksa veya hata verirse pala_fixtures tablosuna gizli satır olarak yedekle
+        const fallbackRow = {
+          id: STATES_FALLBACK_ID,
+          match_date: FIXED_TODAY_STR,
+          start_time: '00:00',
+          sport: 'Futbol',
+          duty: 'TV Game',
+          competitor_1: STATES_FALLBACK_ID,
+          competitor_2: '',
+          venue: '',
+          completed: true,
+          note: JSON.stringify(stateObj)
+        };
+        const fbRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
           method: 'POST',
           headers: getSupabaseHeaders({
             'Content-Type': 'application/json',
             Prefer: 'resolution=merge-duplicates'
           }),
-          body: JSON.stringify([payload])
+          body: JSON.stringify([fallbackRow])
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!ok && !fbRes.ok) {
+          showToast(`Supabase gün durumu hatası (HTTP ${fbRes.status})`, 'warn');
+          throw new Error(`HTTP ${fbRes.status}`);
+        }
       }
 
       async function pullDayStatesFromSupabase() {
@@ -1402,20 +1435,47 @@
           const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_STATES_TABLE}?id=eq.default&select=*`, {
             headers: getSupabaseHeaders()
           });
-          if (!res.ok) return;
-          const rows = await res.json();
-          if (!Array.isArray(rows) || !rows.length) return;
-          const row = rows[0];
-          if (row.empty_day_statuses && typeof row.empty_day_statuses === 'object') {
-            state.emptyDayStatuses = row.empty_day_statuses;
+          if (res.ok) {
+            const rows = await res.json();
+            if (Array.isArray(rows) && rows.length) {
+              const row = rows[0];
+              if (row.empty_day_statuses && typeof row.empty_day_statuses === 'object') {
+                state.emptyDayStatuses = row.empty_day_statuses;
+                localStorage.setItem(EMPTY_DAY_KEY, JSON.stringify(state.emptyDayStatuses));
+              }
+              if (row.incomplete_days && typeof row.incomplete_days === 'object') {
+                state.incompleteDays = row.incomplete_days;
+                localStorage.setItem(INCOMPLETE_DAY_KEY, JSON.stringify(state.incompleteDays));
+              }
+              if (typeof row.tennis_course_ended === 'boolean') {
+                state.tennisCourseEnded = row.tennis_course_ended;
+                localStorage.setItem(TENNIS_ENDED_KEY, JSON.stringify(state.tennisCourseEnded));
+              }
+              renderAll();
+              return;
+            }
+          }
+        } catch (_) {}
+
+        // Yedek: pala_fixtures içindeki gizli __pala_day_states__ satırından oku
+        try {
+          const fbRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodeURIComponent(STATES_FALLBACK_ID)}&select=note`, {
+            headers: getSupabaseHeaders()
+          });
+          if (!fbRes.ok) return;
+          const fbRows = await fbRes.json();
+          if (!Array.isArray(fbRows) || !fbRows.length || !fbRows[0].note) return;
+          const parsed = JSON.parse(fbRows[0].note);
+          if (parsed.empty_day_statuses && typeof parsed.empty_day_statuses === 'object') {
+            state.emptyDayStatuses = parsed.empty_day_statuses;
             localStorage.setItem(EMPTY_DAY_KEY, JSON.stringify(state.emptyDayStatuses));
           }
-          if (row.incomplete_days && typeof row.incomplete_days === 'object') {
-            state.incompleteDays = row.incomplete_days;
+          if (parsed.incomplete_days && typeof parsed.incomplete_days === 'object') {
+            state.incompleteDays = parsed.incomplete_days;
             localStorage.setItem(INCOMPLETE_DAY_KEY, JSON.stringify(state.incompleteDays));
           }
-          if (typeof row.tennis_course_ended === 'boolean') {
-            state.tennisCourseEnded = row.tennis_course_ended;
+          if (typeof parsed.tennis_course_ended === 'boolean') {
+            state.tennisCourseEnded = parsed.tennis_course_ended;
             localStorage.setItem(TENNIS_ENDED_KEY, JSON.stringify(state.tennisCourseEnded));
           }
           renderAll();
@@ -1430,7 +1490,8 @@
           if (!res.ok) return { ok: false, status: res.status };
           const rows = await res.json();
           if (Array.isArray(rows) && rows.length) {
-            state.matches = rows.map(r => ({
+            const matchRows = rows.filter(r => String(r.id) !== STATES_FALLBACK_ID);
+            state.matches = matchRows.map(r => ({
               id: String(r.id),
               date: String(r.match_date || r.date || FIXED_TODAY_STR),
               time: String(r.start_time || r.time || '20:00'),
@@ -1445,7 +1506,7 @@
             }));
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state.matches));
             renderAll();
-            return { ok: true, count: rows.length };
+            return { ok: true, count: matchRows.length };
           }
           if (Array.isArray(rows) && rows.length === 0) {
             await pushMatchesToSupabase(state.matches);
