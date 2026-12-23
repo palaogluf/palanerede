@@ -14,10 +14,17 @@
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.init({
-        appId: "d12122d1-a278-44d5-b3a5-cada403aaf3c",
-        notifyButton: { enable: true }
-      });
+      try {
+        await OneSignal.init({
+          appId: "d12122d1-a278-44d5-b3a5-cada403aaf3c",
+          serviceWorkerParam: { scope: "/palanerede/" },
+          serviceWorkerPath: "palanerede/OneSignalSDKWorker.js",
+          notifyButton: { enable: true }
+        });
+        await OneSignal.Slidedown.promptPush();
+      } catch (e) {
+        console.warn("OneSignal bu ortamda başlatılamadı:", e);
+      }
     });
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -633,7 +640,6 @@
         <span id="nextMatchVenue" class="premium-chip font-semibold bg-[#FCF9F1] border border-[#9DB3A2] text-[#0F5138]">
           <span class="ui-icon">📍</span><span>Palazzetto dello Sport Roma</span>
         </span>
-        <span id="nextMatchOvernight" class="hidden premium-badge badge-overnight font-bold">
       <div id="nextMatchOvernight" class="hidden premium-badge badge-overnight font-bold">
         <span class="ui-icon">🌙</span><span>Gece Maçı</span>
       </div>
@@ -714,6 +720,9 @@
         <button id="btnOpenIncompleteDaysModal" type="button" class="px-4 py-3 text-xs font-extrabold bg-[#FEF9C3] hover:bg-[#FEF08A] text-[#713F12] border border-[#CA8A04] cursor-pointer inline-flex items-center justify-center gap-1.5">
           <span>📝</span><span>Maçların Tamamı Yazılmadı</span>
         </button>
+        <button id="btnOpenPushModal" type="button" class="px-4 py-3 text-xs font-extrabold bg-[#F7E3DF] hover:bg-[#F3D1CA] text-[#A51E2D] border border-[#A51E2D] cursor-pointer inline-flex items-center justify-center gap-1.5">
+          <span>🔔</span><span>Bildirim Gönder</span>
+        </button>
         <button id="btnSyncSupabase" type="button" class="px-4 py-3 text-xs font-bold bg-[#E6EDE1] hover:bg-[#D5E1CE] text-[#0F5138] border border-[#0F5138] cursor-pointer inline-flex items-center justify-center gap-1.5">
           <span>☁️</span><span>Supabase Senkronize Et</span>
         </button>
@@ -761,112 +770,59 @@
       </div>
     </div>
   </div>
-
-  <!-- Maçların Tamamı Yazılmadı Gün Seçim Modalı -->
-  <div id="incompleteDaysModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/75 backdrop-blur-sm items-center justify-center p-4">
-    <div class="glass-panel max-w-lg w-full p-5 space-y-4 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D] max-h-[88vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-3 border-b border-[#9DB3A2] pb-2.5">
+  <!-- Maç Ekleme Robotu Modalı -->
+  <div id="addBatchModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="glass-panel max-w-5xl w-full p-4 sm:p-6 space-y-4 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D] max-h-[92vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 border-b-2 border-[#9DB3A2] pb-3 shrink-0">
         <div>
-          <h3 class="font-display text-base font-black text-[#0F5138] inline-flex items-center gap-1.5">
-            <span class="double-slash">//</span><span>Maçların Tamamı Yazılmadı</span>
-          </h3>
-          <p class="text-[11px] text-[#625C4F] mt-0.5">Maç yazılan günleri seçin; gün barının içinde <strong>"Maçların tamamı yazılmadı."</strong> notu olarak eklensin.</p>
-        </div>
-        <button data-close="incompleteDaysModal" class="btn-ivory px-2 py-0.5 text-sm font-black cursor-pointer">✕</button>
-      </div>
-      <div id="incompleteDaysList" class="space-y-2"></div>
-      <div class="flex justify-end gap-2 pt-2 border-t border-[#9DB3A2]">
-        <button data-close="incompleteDaysModal" class="btn-ivory px-4 py-2 text-xs font-bold cursor-pointer">İptal</button>
-        <button id="btnSaveIncompleteDays" type="button" class="btn-green px-4 py-2 text-xs font-extrabold cursor-pointer">💾 Kaydet</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="addBatchModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/75 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-    <div class="glass-panel max-w-6xl w-full p-4 sm:p-6 space-y-4 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D] max-h-[92vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-3 border-b-2 border-[#9DB3A2] pb-3">
-        <div>
-          <h3 class="font-display text-lg font-black text-[#0F5138] inline-flex items-center gap-1.5">
+          <h3 class="font-display text-lg font-black text-[#0F5138] inline-flex items-center gap-2">
             <span class="double-slash">//</span><span>Maç Ekleme Robotu</span>
           </h3>
-          <p class="text-[11px] text-[#625C4F] mt-0.5">Yalnızca <strong>Game Start Time</strong> · <strong>Competitor 1</strong> · <strong>Competitor 2</strong> · <strong>Venue</strong> ayrıştırılır (bayrak, lig, ID atlanır; satır bazında elle düzeltilebilir)</p>
+          <p class="text-xs text-[#625C4F] mt-0.5">Ekran görüntüsü, Excel dosyası veya metin yapıştırarak toplu maç ekleyin.</p>
         </div>
         <button data-close="addBatchModal" class="btn-ivory px-2.5 py-1 text-base font-black cursor-pointer">✕</button>
       </div>
-
-      <div class="p-3.5 bg-[#E6EDE1] border border-[#0F5138] flex flex-wrap items-center justify-between gap-3">
-        <div class="space-y-0.5">
-          <div class="text-xs sm:text-sm font-black text-[#0F5138]">❓ İlk Adım: Varsayılan görev türünü seçin</div>
-          <div class="text-[11px] text-[#625C4F]">Yeni ayrıştırılan tüm satırlara uygulanır; tablo içinden satır bazında değiştirilebilir.</div>
-        </div>
-        <div class="inline-flex border-2 border-[#0F5138] bg-[#FCF9F1]">
-          <button id="robotDutyTv" type="button" class="px-4 py-2 text-xs font-extrabold bg-[#EA580C] text-white cursor-pointer inline-flex items-center gap-1.5">
-            <span>📺</span><span>TV Game</span>
-          </button>
-          <button id="robotDutyStadium" type="button" class="px-4 py-2 text-xs font-extrabold text-[#1C1A16] hover:bg-[#F3ECDD] cursor-pointer inline-flex items-center gap-1.5">
-            <span>🏟️</span><span>Stadyum</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div class="flex flex-col gap-2">
-          <label class="border-2 border-dashed border-[#0F5138] bg-[#FCF9F1] hover:bg-[#E6EDE1] p-4 flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer transition flex-1">
-            <span class="text-2xl">🖼️</span>
-            <span class="text-xs font-extrabold text-[#0F5138]">Tablo Görseli Yükle</span>
-            <span class="text-[10px] text-[#625C4F]">API anahtarı varsa doğrudan Gemini Vision AI, yoksa Tesseract.js OCR çalışır</span>
-            <span id="robotImageBadge" class="hidden mt-1 px-2 py-0.5 text-[10px] font-bold bg-[#E6EDE1] border border-[#0F5138] text-[#0F5138]"></span>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex border border-[#0F5138] bg-[#FCF9F1]">
+            <button id="robotDutyTv" type="button" class="px-4 py-2 text-xs font-extrabold bg-[#EA580C] text-white cursor-pointer inline-flex items-center gap-1.5"><span>📺</span><span>TV Game</span></button>
+            <button id="robotDutyStadium" type="button" class="px-4 py-2 text-xs font-extrabold text-[#1C1A16] hover:bg-[#F3ECDD] cursor-pointer inline-flex items-center gap-1.5"><span>🏟️</span><span>Stadyum</span></button>
+          </div>
+          <label class="btn-green px-3 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+            <span>🖼️</span><span>Görsel Yükle</span>
             <input id="robotImageInput" type="file" accept="image/*" class="hidden" />
           </label>
-          <button id="btnRobotExcelUpload" type="button" class="btn-green px-3 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-1.5">
-            <span>📊</span><span>Excel'den Aktar (.xls/.xlsx)</span>
+          <button id="btnRobotExcelUpload" type="button" class="btn-ivory px-3 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5">
+            <span>📊</span><span>Excel Yükle</span>
           </button>
+          <span id="robotImageBadge" class="hidden badge-accent-emerald px-2 py-1 text-[10px] font-bold"></span>
         </div>
-
-        <div class="lg:col-span-2 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="robotApiKey" class="text-[11px] font-bold text-[#1C1A16] inline-flex items-center gap-1">
-              <span>✨</span><span>Gemini API Anahtarı (İsteğe bağlı AI doğrulama)</span>
-            </label>
-            <input id="robotApiKey" type="password" placeholder="AIza... (Opsiyonel)" class="pala-input w-full sm:w-72 px-3 py-1.5 text-xs font-mono" />
-          </div>
-          <textarea id="robotRawInput" rows="5" placeholder="Görsel yükleyin veya tablo satırlarını (Game Start Time | Competitor 1 | Competitor 2 | Venue) buraya yapıştırın..." class="pala-input w-full px-3 py-2 text-xs font-mono leading-relaxed"></textarea>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div id="robotStatus" class="text-[11px] font-bold text-[#0F5138]">✅ Hazır. Görsel yükleyin veya satırları ayrıştırın.</div>
-            <div class="flex flex-wrap gap-2">
-              <button id="btnRobotParse" type="button" class="btn-green px-3.5 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5">
-                <span>🔍</span><span>Ayrıştır &amp; Doldur</span>
-              </button>
-              <button id="btnRobotAiComplete" type="button" class="btn-red px-3.5 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5">
-                <span>✨</span><span>AI ile Tamamla</span>
-              </button>
-            </div>
-          </div>
+        <input id="robotApiKey" type="password" placeholder="Opsiyonel: Gemini Vision API Key" class="pala-input px-3 py-2 text-xs font-mono" />
+      </div>
+      <textarea id="robotRawInput" rows="4" placeholder="Tablo satırlarını buraya yapıştırın veya görsel/Excel yükleyin..." class="pala-input w-full px-3 py-2 text-xs font-mono shrink-0"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div id="robotStatus" class="text-xs font-bold text-[#0F5138]">✅ Hazır.</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnRobotParse" type="button" class="btn-ivory px-3.5 py-2 text-xs font-extrabold cursor-pointer">🔍 Ayrıştır</button>
+          <button id="btnRobotAiComplete" type="button" class="btn-green px-3.5 py-2 text-xs font-extrabold cursor-pointer">✨ Akıllı Tamamla</button>
+          <button id="btnRobotAddSelected" type="button" class="btn-red px-4 py-2 text-xs font-extrabold cursor-pointer">➕ Seçilenleri Ekle</button>
         </div>
       </div>
-
-      <div class="overflow-x-auto border-2 border-[#0F5138] bg-[#FCF9F1]">
-        <table class="w-full min-w-[820px] text-left text-[11px] border-collapse">
-          <thead class="bg-[#0F5138] text-[#FCF9F1] uppercase tracking-wider">
+      <div class="flex-1 overflow-auto border border-[#9DB3A2] bg-[#FCF9F1]">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-[#E6EDE1] text-[#0F5138] border-b border-[#9DB3A2] sticky top-0">
             <tr>
-              <th class="p-2.5 w-14">☑️ Seç</th>
-              <th class="p-2.5 w-28">🎛️ Görev</th>
-              <th class="p-2.5 w-36">🕒 Maç Günü &amp; Saati</th>
-              <th class="p-2.5">Maçın Adı</th>
-              <th class="p-2.5 w-52">📍 Venue</th>
-              <th class="p-2.5 w-28">🔁 Durum</th>
-              <th class="p-2.5 w-32 text-center">➕ İşlem</th>
+              <th class="p-2.5 w-8">Seç</th>
+              <th class="p-2.5">Görev</th>
+              <th class="p-2.5">Tarih / Saat</th>
+              <th class="p-2.5">Takımlar</th>
+              <th class="p-2.5">Stadyum / Salon</th>
+              <th class="p-2.5">Durum</th>
+              <th class="p-2.5 text-center">İşlem</th>
             </tr>
           </thead>
-          <tbody id="robotRowsBody" class="divide-y divide-[#9DB3A2] bg-[#FCF9F1]"></tbody>
+          <tbody id="robotRowsBody" class="divide-y divide-[#E9DFC9]"></tbody>
         </table>
-      </div>
-
-      <div class="flex flex-wrap justify-end gap-2">
-        <button data-close="addBatchModal" class="btn-ivory px-4 py-2 text-xs font-bold cursor-pointer inline-flex items-center gap-1"><span>✖️</span><span>Kapat</span></button>
-        <button id="btnRobotAddSelected" type="button" class="btn-green px-4 py-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5">
-          <span>➕</span><span>Seçilen Maçları Ekle</span>
-        </button>
       </div>
     </div>
   </div>
@@ -1049,6 +1005,40 @@
     </div>
   </div>
 
+  <!-- Maçların Tamamı Yazılmadı Modalı -->
+  <div id="incompleteDaysModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full p-5 space-y-3.5 border-2 border-[#0F5138] border-t-4 border-t-[#CA8A04] max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-[#9DB3A2] pb-2 shrink-0">
+        <h3 class="font-display text-base font-black text-[#0F5138]">📝 Maçların Tamamı Yazılmadı</h3>
+        <button data-close="incompleteDaysModal" class="btn-ivory px-2 py-0.5 text-sm font-black cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-[#625C4F] shrink-0">Eksik maç notu düşmek istediğiniz günleri işaretleyin:</p>
+      <div id="incompleteDaysList" class="flex-1 overflow-auto space-y-2 pr-1"></div>
+      <div class="flex justify-end gap-2 pt-2 shrink-0 border-t border-[#9DB3A2]">
+        <button data-close="incompleteDaysModal" class="btn-ivory px-4 py-2 text-xs font-bold cursor-pointer">İptal</button>
+        <button id="btnSaveIncompleteDays" type="button" class="btn-green px-4 py-2 text-xs font-extrabold cursor-pointer">💾 Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirim Gönder Modalı -->
+  <div id="pushNotifyModal" class="fixed inset-0 z-50 hidden bg-[#1C1A16]/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full p-5 space-y-3.5 border-2 border-[#0F5138] border-t-4 border-t-[#A51E2D]">
+      <div class="flex items-center justify-between border-b border-[#9DB3A2] pb-2">
+        <h3 class="font-display text-base font-black text-[#0F5138]">🔔 Herkese Bildirim Gönder</h3>
+        <button data-close="pushNotifyModal" class="btn-ivory px-2 py-0.5 text-sm font-black cursor-pointer">✕</button>
+      </div>
+      <input id="pushTitleInput" type="text" placeholder="Başlık" class="pala-input w-full px-3 py-2 text-xs font-bold" />
+      <textarea id="pushMessageInput" rows="3" placeholder="Bildirim mesajınız..." class="pala-input w-full px-3 py-2 text-xs"></textarea>
+      <input id="pushApiKeyInput" type="password" placeholder="OneSignal REST API Key" class="pala-input w-full px-3 py-2 text-xs font-mono" />
+      <div id="pushNotifyStatus" class="text-xs font-bold text-[#0F5138]"></div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button data-close="pushNotifyModal" class="btn-ivory px-4 py-2 text-xs font-bold cursor-pointer">Kapat</button>
+        <button id="btnSendPushNotification" type="button" class="btn-red px-4 py-2 text-xs font-extrabold cursor-pointer">🚀 Gönder</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
@@ -1064,6 +1054,8 @@
       const INCOMPLETE_DAY_KEY = 'pala_bugun_nerede_incomplete_days_v1';
       const TENNIS_ENDED_KEY = 'pala_bugun_nerede_tennis_course_ended_v1';
       const ROBOT_KEY_STORAGE = 'pala_bugun_nerede_robot_gemini_key';
+      const ONESIGNAL_APP_ID = 'd12122d1-a278-44d5-b3a5-cada403aaf3c';
+      const ONESIGNAL_REST_KEY_STORAGE = 'pala_bugun_nerede_onesignal_rest_key';
       const ADMIN_PIN = '1912ksk';
       const FIXED_TODAY_STR = '2026-12-22';
 
@@ -2404,6 +2396,74 @@
         showToast('Gün notları güncellendi.');
       });
 
+      document.getElementById('btnOpenPushModal').addEventListener('click', () => {
+        document.getElementById('pushTitleInput').value = 'PALA Bugün Nerede?';
+        document.getElementById('pushMessageInput').value = '';
+        document.getElementById('pushApiKeyInput').value = localStorage.getItem(ONESIGNAL_REST_KEY_STORAGE) || '';
+        document.getElementById('pushNotifyStatus').textContent = '';
+        closeModal('adminModal');
+        openModal('pushNotifyModal');
+        setTimeout(() => document.getElementById('pushMessageInput').focus(), 50);
+      });
+
+      document.getElementById('btnSendPushNotification').addEventListener('click', async () => {
+        const title = document.getElementById('pushTitleInput').value.trim();
+        const message = document.getElementById('pushMessageInput').value.trim();
+        const apiKey = document.getElementById('pushApiKeyInput').value.trim();
+        const statusEl = document.getElementById('pushNotifyStatus');
+        const sendBtn = document.getElementById('btnSendPushNotification');
+
+        if (!title || !message) {
+          statusEl.textContent = '⚠️ Lütfen başlık ve mesaj girin.';
+          return;
+        }
+        if (!apiKey) {
+          statusEl.textContent = '⚠️ Lütfen OneSignal REST API Key girin.';
+          return;
+        }
+
+        localStorage.setItem(ONESIGNAL_REST_KEY_STORAGE, apiKey);
+        sendBtn.disabled = true;
+        statusEl.textContent = '⏳ Bildirim gönderiliyor...';
+
+        try {
+          const authHeader = apiKey.startsWith('os_v2_') ? `Key ${apiKey}` : `Basic ${apiKey}`;
+          const res = await fetch('https://api.onesignal.com/notifications', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': authHeader
+            },
+            body: JSON.stringify({
+              app_id: ONESIGNAL_APP_ID,
+              included_segments: ['Total Subscriptions'],
+              headings: { tr: title, en: title },
+              contents: { tr: message, en: message }
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data?.errors?.[0] || `HTTP ${res.status}`);
+          statusEl.textContent = '✅ Bildirim gönderildi!';
+          showToast('Bildirim tüm abonelere gönderildi.');
+          setTimeout(() => closeModal('pushNotifyModal'), 900);
+        } catch (err) {
+          statusEl.textContent = `⚠️ Gönderilemedi: ${err.message || 'Bilinmeyen hata'}`;
+          showToast(`Bildirim hatası: ${err.message}`, 'warn');
+        } finally {
+          sendBtn.disabled = false;
+        }
+      });
+      document.getElementById('btnAdminToggle').addEventListener('click', () => {
+        if (state.isAdmin) {
+          state.isAdmin = false;
+          renderAll();
+          showToast('Admin çıkış yapıldı.');
+        } else {
+          document.getElementById('pinInput').value = '';
+          openModal('pinModal');
+          setTimeout(() => document.getElementById('pinInput').focus(), 50);
+        }
+      });
       document.querySelectorAll('[data-close]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.dataset.close));
       });
@@ -2418,27 +2478,18 @@
         });
       });
       document.getElementById('btnPrevPeriod').addEventListener('click', () => {
-        state.anchorDate = addDays(state.anchorDate, state.view === 'day' ? -1 : state.view === 'week' ? -7 : -30);
+        const delta = state.view === 'day' ? -1 : state.view === 'week' ? -7 : -30;
+        state.anchorDate = addDays(state.anchorDate, delta);
         renderStatsAndCalendar();
       });
       document.getElementById('btnNextPeriod').addEventListener('click', () => {
-        state.anchorDate = addDays(state.anchorDate, state.view === 'day' ? 1 : state.view === 'week' ? 7 : 30);
+        const delta = state.view === 'day' ? 1 : state.view === 'week' ? 7 : 30;
+        state.anchorDate = addDays(state.anchorDate, delta);
         renderStatsAndCalendar();
       });
       document.getElementById('btnToday').addEventListener('click', () => {
         state.anchorDate = FIXED_TODAY_STR;
         renderStatsAndCalendar();
-      });
-      document.getElementById('btnAdminToggle').addEventListener('click', () => {
-        if (state.isAdmin) {
-          state.isAdmin = false;
-          renderAll();
-          showToast('Admin oturumu kapatıldı.');
-        } else {
-          document.getElementById('pinInput').value = '';
-          openModal('pinModal');
-          setTimeout(() => document.getElementById('pinInput').focus(), 50);
-        }
       });
       document.getElementById('btnOpenAdminModal').addEventListener('click', () => openModal('adminModal'));
       document.getElementById('btnConfirmPin').addEventListener('click', () => {
