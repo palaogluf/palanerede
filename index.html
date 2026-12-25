@@ -1096,11 +1096,25 @@ header .marka .logo{display:block}
 header .marka:active{opacity:.7}
 
 .gorunum{display:block;margin:22px auto 4px;min-height:42px;padding:0 20px;border:1.5px solid var(--pine);background:var(--white);color:var(--pine);font-size:13px;font-weight:800}
-body.web .wrap,body.web .tabs{max-width:1100px}
-body.web #view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-content:start;align-items:start}
-body.web #view>*{grid-column:1/-1;min-width:0;width:100%;max-width:560px;justify-self:center}
-body.web #view>section.day{grid-column:auto;max-width:none}
-body.web #view>section.day:only-of-type{grid-column:1/-1;max-width:560px}
+body.web .wrap,body.web .tabs{max-width:1180px}
+body.web header .marka,body.web header .logo{width:340px;max-width:340px}
+body.web #view:has(.yan){display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px;align-items:start;padding:0 18px}
+body.web .yan{min-width:0;position:sticky;top:10px}
+body.web .yan>*{margin-left:0;margin-right:0}
+body.web .gunler{min-width:0;columns:2;column-gap:18px}
+body.web .gunler>*{break-inside:avoid}
+body.web .gunler>.day{display:inline-block;width:100%;margin:26px 0 0}
+body.web .yan{padding-top:26px}
+body.web .gunler.tek{columns:1;max-width:620px}
+.shot.yatay{width:430px}
+.yatay .ybas{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 28px 14px;border-bottom:4px solid #c4202e;background:#fbf7ec}
+.yatay .ybas .logo{display:block;width:420px;height:auto;flex:none}
+.yatay .ytitle{padding:14px 44px;background:#14503a;color:#fff;font-size:34px;font-weight:800;line-height:44px;white-space:nowrap;clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,22px 100%,0 50%)}
+.yatay .ygovde{display:flex;align-items:flex-start;justify-content:center;gap:10px;padding:8px 10px 0}
+.yatay .ykol{width:380px;flex:none;display:flex;flex-direction:column}
+.yatay .ykol>.day{margin:16px 0 0}
+.yatay .ykol>.stage{margin-top:22px}
+.yatay .nm .saat b{letter-spacing:0;font-variant-numeric:normal;font-feature-settings:normal}
 </style>
 <div class="wrap">
 <header></header>
@@ -1529,79 +1543,70 @@ function webGor(){
   let v=document.querySelector('meta[name=viewport]');
   if(!v){v=document.createElement('meta');v.name='viewport';document.head.appendChild(v)}
   webGor.ilk??=v.content||'width=device-width,initial-scale=1';
-  v.content=web?'width=900':webGor.ilk;
+  v.content=web?'width=1180':webGor.ilk;
   render();scrollTo(0,0);
 }
 /* ---- yatay görsel (1920 genişlik) ---- */
-async function makeWide(view){
-  const ds=range(view),all=entries(ds),font=getComputedStyle(document.body).fontFamily;
-  const days=(view==='month'?ds.filter(d=>all.some(m=>sportDay(m)===d&&!m.course)||S.days[d]):ds)
-    .map(d=>({d,list:all.filter(m=>sportDay(m)===d).sort((a,b)=>start(a)-start(b))}));
-  const W=1920,PAD=40,GAP=16,HEAD=216,CARD=188;
-  const notu=x=>{const real=x.list.some(m=>!m.course),st=S.days[x.d];return real?(st==='eksik'?DURUM.eksik:''):st==='yok'?DURUM.yok:(st==='yazilmadi'||!x.list.length)?DURUM.yazilmadi:''};
-  const boy=(x,n)=>{const r=Math.ceil(x.list.length/n);return Math.max(116,r*CARD+Math.max(0,r-1)*GAP+(notu(x)?(r?52:0):0))};
-  const toplam=(l,n)=>l.reduce((a,x)=>a+boy(x,n)+GAP,0);
-  let cols=[days],n=3;
-  if(HEAD+PAD*2+toplam(days,3)>1080&&days.length>1){
-    n=2;let i=1,en=Infinity,kes=1;
-    for(;i<days.length;i++){const y=Math.max(toplam(days.slice(0,i),2),toplam(days.slice(i),2));if(y<en){en=y;kes=i}}
-    cols=[days.slice(0,kes),days.slice(kes)];
-  }
-  const H=Math.max(1080,HEAD+PAD*2+Math.max(0,...cols.map(c=>toplam(c,n)-GAP)));
-  const k=Math.min(1,16000/H,Math.sqrt(15e6/(W*H)));
-  const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
-  const g=c.getContext('2d');g.scale(k,k);g.textBaseline='alphabetic';
-  await document.fonts.ready;
-  const yaz=(t,x,y,size,color,max,weight=700,align='left')=>{
-    let s=size;g.font=`${weight} ${s}px ${font}`;
-    while(max&&s>size*.7&&g.measureText(t).width>max)g.font=`${weight} ${--s}px ${font}`;
-    if(max&&g.measureText(t).width>max){while(t.length>1&&g.measureText(t+'…').width>max)t=t.slice(0,-1);t+='…'}
-    g.fillStyle=color;g.textAlign=align;g.fillText(t,x,y);g.textAlign='left';
-  };
-  const kutu=document.createElement('div');kutu.className='shot';document.body.appendChild(kutu);
-  const armalar={};
-  const resim=async(html,w,h)=>{kutu.innerHTML=html;const e=kutu.querySelector('img,svg');if(!e)return null;
-    if(e.tagName==='IMG'){await e.decode().catch(()=>{});return e.naturalWidth?e:null}return svgImage(e,w,h)};
-  try{
-    g.fillStyle='#f7f1e3';g.fillRect(0,0,W,H);
-    g.fillStyle='#0e3b2b';g.fillRect(0,0,W,HEAD-12);g.fillStyle='#c4202e';g.fillRect(0,HEAD-12,W,12);
-    g.fillStyle='#f7f1e3';g.fillRect(PAD,0,660,HEAD-12);
-    const logo=await resim(LOGO,620,181);if(logo)g.drawImage(logo,PAD+20,12,620,181);
-    yaz(rangeTitle(view,ds)+(view==='month'?'':' '+ds[0].slice(0,4)),W-PAD,128,72,'#fff',W-800,800,'right');
-    for(const m of all)for(const ad of [m.home,m.away])if(ad&&!(ad in armalar))armalar[ad]=m.course?null:await resim(crest(ad),96,108);
-    const cw=(W-PAD*(cols.length+1))/cols.length,DW=n===3?210:168,mw=(cw-DW-GAP-(n-1)*GAP)/n;
-    for(const [ci,col] of cols.entries()){
-      let y=HEAD+PAD;const x0=PAD+ci*(cw+PAD);
-      for(const x of col){
-        const h=boy(x,n),t=toD(x.d);
-        g.fillStyle='#14503a';g.fillRect(x0,y,DW,h);g.fillStyle='#c4202e';g.fillRect(x0,y,8,h);
-        yaz(String(t.getUTCDate()),x0+DW/2+4,y+62,58,'#fff',0,800,'center');
-        yaz(AYLAR[t.getUTCMonth()],x0+DW/2+4,y+86,22,'#f1dfae',DW-22,700,'center');
-        yaz(gun(x.d),x0+DW/2+4,y+108,20,'#fff',DW-22,600,'center');
-        x.list.forEach((m,i)=>{
-          const cx=x0+DW+GAP+(i%n)*(mw+GAP),cy=y+Math.floor(i/n)*(CARD+GAP);
-          const sp=SPOR[m.sport]?m.sport:'Futbol',renk={Futbol:'#12884c',Basketbol:'#f26b0f',Tenis:'#c79f00'}[sp];
-          g.fillStyle='#fff';g.fillRect(cx,cy,mw,CARD);g.fillStyle=renk;g.fillRect(cx,cy,10,CARD);
-          yaz(m.time,cx+26,cy+48,44,'#0d1a14',0,800);
-          const et=m.course?'KURS':kindOf(m)==='stad'?'STADYUM':'TV GAME';
-          g.font=`800 18px ${font}`;const ew=g.measureText(et).width+24;
-          g.fillStyle=renk;g.fillRect(cx+mw-ew-14,cy+18,ew,32);yaz(et,cx+mw-14-ew/2,cy+41,18,'#fff',0,800,'center');
-          const ad=(isim,yy)=>{const a=armalar[isim];if(a)g.drawImage(a,cx+26,yy-28,32,36);yaz(isim,cx+(a?70:26),yy,28,'#0d1a14',mw-(a?84:40),700)};
-          if(m.away){ad(m.home,cy+96);ad(m.away,cy+138)}else ad(m.home,cy+114);
-          yaz(m.venue+(nightT(m.time)?' · gece maçı':''),cx+26,cy+CARD-16,20,'#5d6b63',mw-40,600);
-        });
-        const not=notu(x),r=Math.ceil(x.list.length/n);
-        if(not){
-          if(r)yaz(not,x0+DW+GAP+4,y+r*(CARD+GAP)+24,24,'#a51e2d',cw-DW-GAP,700);
-          else{g.fillStyle='#ece3cc';g.fillRect(x0+DW+GAP,y,cw-DW-GAP,h);yaz(not,x0+DW+GAP+28,y+h/2+11,32,'#14503a',cw-DW-80,800)}
-        }
-        y+=h+GAP;
-      }
+async function zemin(g,W,H){g.fillStyle='#f7f1e3';g.fillRect(0,0,W,H);
+    {const tile=await loadImg('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2070%22%20width%3D%22120%22%20height%3D%2270%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a8894a%22%20stroke-opacity%3D%22.2%22%20stroke-width%3D%22.8%22%3E%3Cpath%20d%3D%22M0%2035%2020%200H60L80%2035%2060%2070H20ZM80%2035H120%22%2F%3E%3Cpath%20d%3D%22M40%2029%2044%2035%2040%2041%2036%2035Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E');if(tile)for(let ty=0;ty<H;ty+=70)for(let tx=0;tx<W;tx+=120)g.drawImage(tile,tx,ty,120,70)}
+    const pitch=getComputedStyle(document.body,'::before').backgroundImage.match(/url\("(data:image\/svg\+xml,[^"]*)"\)/);
+    if(pitch){const src=decodeURIComponent(pitch[1].slice(pitch[1].indexOf(',')+1));const img=await loadImg(svgUrl(src.replace('<svg ','<svg width="1600" height="3440" ')));if(img)for(let x=0;x<W;x+=390)for(let y=0;y<H;y+=838)g.drawImage(img,x,y,390,838)}
     }
-  }finally{kutu.remove()}
-  const url=c.toDataURL('image/png');
+/* sırayı bozmadan sütunlara böl: en uzun sütun olabildiğince kısa olsun */
+function bol(h,n){
+  let lo=Math.max(...h),hi=h.reduce((a,b)=>a+b,0);
+  const say=l=>h.reduce((s,v)=>{if(s.t+v>l){s.n++;s.t=v}else s.t+=v;return s},{n:1,t:0}).n;
+  while(hi-lo>1){const m=(lo+hi)>>1;say(m)>n?lo=m+1:hi=m}
+  const cols=[[]];let t=0;h.forEach((v,i)=>{if(t+v>hi&&cols[cols.length-1].length){cols.push([]);t=0}cols[cols.length-1].push(i);t+=v});
+  return {cols,max:Math.max(...cols.map(c=>c.reduce((a,i)=>a+h[i],0)))};
+}
+async function makeWide(view){
+  const {ds,html}=shotHtml(view),gecici=document.createElement('div');gecici.innerHTML=html;
+  const bloklar=[...gecici.querySelector('main').children].filter(e=>!e.classList.contains('ctl')&&!e.classList.contains('sign'));
+  if(ds.includes(today())){
+    const was=admin;admin=false;const h=document.createElement('div');h.className='stage';h.innerHTML=hero();admin=was;
+    if(h.querySelector('.nm')){h.querySelectorAll('.cd').forEach(e=>e.remove());bloklar.push(h)}
+  }
+  const root=document.createElement('div');root.className='shot yatay';
+  root.innerHTML=`<div class="ybas">${LOGO}<div class="ytitle"><span>${rangeTitle(view,ds)}${view==='month'?'':' '+ds[0].slice(0,4)}</span></div></div><main class="ygovde"><div class="ykol"></div></main>`;
+  const bas=root.firstElementChild,govde=root.lastElementChild,ilk=govde.firstElementChild;
+  ilk.append(...bloklar);
+  root.querySelectorAll('[id]').forEach(e=>{if(!e.closest('svg'))e.removeAttribute('id')});
+  root.querySelectorAll('.day.now').forEach(e=>e.classList.remove('now'));root.querySelectorAll('.day .today').forEach(e=>e.remove());root.querySelectorAll('.mt .sp b').forEach(b=>b.textContent=b.dataset.s);
+  document.body.appendChild(root);
+  let url,c;
+  try{
+    await document.fonts.ready;
+    fitNames(root);
+    await Promise.all([...root.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    const h=bloklar.map((e,i)=>(bloklar[i+1]?bloklar[i+1].offsetTop:e.offsetTop+e.offsetHeight+8)-e.offsetTop);
+    let sec;
+    for(let n=Math.min(2,bloklar.length);n<=Math.min(6,bloklar.length);n++){
+      const d=bol(h,n),W=Math.max(3,n)*390+40,H=bas.offsetHeight+d.max+30,fark=Math.abs(Math.log(W/H/(16/9)));
+      if(!sec||fark<sec.fark)sec={...d,W,H,fark};
+    }
+    if(!sec)sec={cols:[bloklar.map((_,i)=>i)],W:1210,H:0};
+    const W=sec.W;root.style.width=W+'px';
+    govde.innerHTML='';for(const col of sec.cols){const k=document.createElement('div');k.className='ykol';k.append(...col.map(i=>bloklar[i]));govde.appendChild(k)}
+    fitNames(root);
+    const o=root.getBoundingClientRect(),H=Math.max(Math.ceil(o.height)+10,Math.round(W*9/16));
+    const k=Math.min(1920/W,16000/H,Math.sqrt(15e6/(W*H)));
+    c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
+    const g=c.getContext('2d');g.scale(k,k);
+    await zemin(g,W,H);
+    for(const e of root.children)await paint(g,e,o);
+    url=c.toDataURL('image/png');
+  }finally{root.remove()}
   c.toBlob(b=>{poster={blob:b,name:`pala-yatay-${view}-${ds[0]}.png`}});
   open(`<h3>Yatay görsel hazır</h3><p>İndir düğmesini kullan ya da görsele basılı tut.</p><button class="big" data-act="png">Görseli indir</button><img class="poster" alt="Yatay program görseli" src="${url}">`);
+}
+/* web düzeni: solda sıradaki maç ve takvim, sağda günler */
+function webDuzen(){
+  const v=$('view');if(!web||ui.tab!=='program')return;
+  const yan=document.createElement('aside'),gunler=document.createElement('div');yan.className='yan';gunler.className='gunler';
+  for(const e of [...v.children])(e.matches('.day,.empty')?gunler:yan).appendChild(e);
+  if(gunler.children.length<2)gunler.classList.add('tek');
+  v.append(yan,gunler);fitNames(v);
 }
 function share(){
   return `<div class="panel"><h3>Program görseli</h3><p>Seçili tarihin programını tek görsel olarak telefonuna al.</p>
@@ -1659,6 +1664,7 @@ function render(){
   if(!admin&&ui.tab==='admin')ui.tab='program';
   $('view').innerHTML=ui.tab==='program'?program():ui.tab==='share'?share():adminView();
   $('view').insertAdjacentHTML('beforeend',`<button class="gorunum" data-act="web">${web?'Mobil görünüme dön':'Web görünümüne geç'}</button>`);
+  webDuzen();
   $('tabs').innerHTML=[['program','Program','prog'],['share','Kaydet','save'],...(admin?[['admin','Yönetim','cog']]:[])].map(([k,n,i])=>`<button data-tab="${k}" aria-pressed="${ui.tab===k}">${ic(i)}<span>${n}</span></button>`).join('')+`<button id="auth" data-act="auth" class="${admin?'on':''}">${LOCK.replace('<svg','<svg class="i"')}<span>${admin?'Çıkış':'Admin'}</span></button>`;
 }
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3500)}
