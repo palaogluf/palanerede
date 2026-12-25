@@ -1792,7 +1792,7 @@ async function logoFile(key,file){
     if(await putLogo(key,c.toDataURL('image/png')))toast('Logo kaydedildi');
   }catch(e){toast('Bu görsel açılamadı. PNG ya da JPG dene.')}
 }
-function pinSheet(){open('<h3>Admin girişi</h3><label>Şifre<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label><button class="big" data-act="pin">Giriş yap</button><p id="status" role="status"></p>');$('pin').focus()}
+function pinSheet(){open('<h3>Admin girişi</h3><label>Şifre<input id="pin" type="password" autocomplete="off" autocapitalize="off"></label><button class="big" data-act="pin">Giriş yap</button><p id="status" role="status"></p>');$('pin').focus()}
 async function pinCheck(){
   const pin=$('pin').value;
   if(hosted){
