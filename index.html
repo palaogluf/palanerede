@@ -4,6 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pala Bugün Nerede?</title>
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#f7f1e3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pala">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){
+  try{
+    await OneSignal.init({appId:"d12122d1-a278-44d5-b3a5-cada403aaf3c",serviceWorkerParam:{scope:"/palanerede/"},serviceWorkerPath:"palanerede/OneSignalSDKWorker.js",
+      notifyButton:{enable:true,size:"small",position:"bottom-right",offset:{bottom:"88px",right:"10px"}}});
+    await OneSignal.Slidedown.promptPush();
+  }catch(e){console.warn("OneSignal başlatılamadı:",e)}
+});
+</script>
+
 <meta name="claude:search" content="Mobil maç takvimi: sıradaki maç ve geri sayım, günlük, haftalık ve aylık program, ekrandan veya sahadan görevler. Program görsel veya takvim dosyası olarak alınabilir. Sayfanın sahibi maçları ekran görüntüsü, Excel veya metinden ekler.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
@@ -1518,7 +1537,7 @@ const saat=d=>d.toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-d
 function syncBox(){
   return `<div class="panel sync"><h3>Bulut kaydı</h3><p>Eklediğin, değiştirdiğin ve sildiğin her şey o anda buluta yazılır.</p>
   ${check?`<p class="${check.ok?'ok':'no'}" role="status">${esc(check.text)}</p>`:''}
-  <button class="big" data-act="check">Kaydı kontrol et</button></div>`;
+  <button class="big" data-act="check">Kaydı kontrol et</button></div>`+(hosted?`<div class="panel"><h3>Bildirim</h3><p>Bildirime izin veren herkese mesaj gönderir.</p><button class="big" data-act="push">🔔 Bildirim gönder</button></div>`:'');
 }
 /* buluttan taze okur ve ekrandakiyle karşılaştırır */
 const imza=(matches,days,end)=>({m:new Map(matches.map(x=>[x.id,JSON.stringify(['date','time','home','away','venue','sport','duty','league','broadcaster','note'].map(k=>x[k]||''))])),g:JSON.stringify([Object.entries(days).sort(),end||''])});
@@ -1784,6 +1803,28 @@ async function logoFile(key,file){
     if(await putLogo(key,c.toDataURL('image/png')))toast('Logo kaydedildi');
   }catch(e){toast('Bu görsel açılamadı. PNG ya da JPG dene.')}
 }
+const PUSH={app:'d12122d1-a278-44d5-b3a5-cada403aaf3c',saklama:'pala_bugun_nerede_onesignal_rest_key'};
+function pushSheet(){
+  let k='';try{k=localStorage.getItem(PUSH.saklama)||''}catch{}
+  open('<h3>Herkese bildirim</h3><label>Başlık<input id="pbas" value="PALA Bugün Nerede?"></label><label>Mesaj<input id="pmsj" autocomplete="off"></label><label>OneSignal REST API Key<input id="pkey" type="password" autocomplete="off"></label><button class="big" data-act="push-send">Gönder</button><p id="status" role="status"></p>');
+  $('pkey').value=k;$('pmsj').focus();
+}
+async function pushSend(b){
+  const t=$('pbas').value.trim(),m=$('pmsj').value.trim(),k=$('pkey').value.trim();
+  if(!t||!m)return status('Başlık ve mesaj gerekli.');
+  if(!k)return status('OneSignal REST API Key gerekli.');
+  try{localStorage.setItem(PUSH.saklama,k)}catch{}
+  b.disabled=true;status('Gönderiliyor…');
+  try{
+    const r=await fetch('https://api.onesignal.com/notifications',{method:'POST',headers:{'Content-Type':'application/json',Authorization:(k.startsWith('os_v2_')?'Key ':'Basic ')+k},
+      body:JSON.stringify({app_id:PUSH.app,included_segments:['Total Subscriptions'],headings:{tr:t,en:t},contents:{tr:m,en:m}})});
+    const d=await r.json().catch(()=>({}));
+    // OneSignal abone yokken de 200 döner; id boşsa bildirim gitmemiştir
+    if(!r.ok||!d.id)throw new Error(d.errors?.[0]||(Array.isArray(d.errors)?'':JSON.stringify(d.errors||''))||`HTTP ${r.status}`);
+    status('✓ Bildirim gönderildi.');
+  }catch(e){status('Gönderilemedi: '+e.message)}
+  b.disabled=false;
+}
 function pinSheet(){open('<h3>Admin girişi</h3><label>Şifre<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label><button class="big" data-act="pin">Giriş yap</button><p id="status" role="status"></p>');$('pin').focus()}
 async function pinCheck(){
   const pin=$('pin').value;
@@ -1942,6 +1983,8 @@ document.addEventListener('click',async e=>{
   else if('close' in d)close();
   else if(d.act==='auth'){if(admin){admin=false;sifre='';check=null;close();render();toast('Misafir görünümüne dönüldü')}else pinSheet()}
   else if(d.act==='pin')pinCheck();
+  else if(d.act==='push')pushSheet();
+  else if(d.act==='push-send')pushSend(b);
   else if(d.act==='retry'){ready=false;render();boot()}
   else if(d.sub){adminTab=d.sub;render()}
   else if(d.unlogo){if(await putLogo(d.unlogo,null))toast('Logo kaldırıldı')}
