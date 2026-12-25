@@ -1806,20 +1806,20 @@ async function logoFile(key,file){
 const PUSH={saklama:'pala_bugun_nerede_onesignal_rest_key'};
 function pushSheet(){
   let k='';try{k=localStorage.getItem(PUSH.saklama)||''}catch{}
-  open('<h3>Herkese bildirim</h3><label>Başlık<input id="pbas" value="PALA Bugün Nerede?"></label><label>Mesaj<input id="pmsj" autocomplete="off"></label><label>OneSignal REST API Key<input id="pkey" type="password" autocomplete="off"></label><button class="big" data-act="push-send">Gönder</button><p id="status" role="status"></p>');
-  $('pkey').value=k;$('pmsj').focus();
+  open('<h3>Herkese bildirim</h3><label>Başlık<input id="pbas" value="PALA Bugün Nerede?"></label><label>Mesaj<input id="pmsj" autocomplete="off"></label><label id="pkeyl" hidden>OneSignal REST API Key (bir kez)<input id="pkey" type="password" autocomplete="off"></label><button class="big" data-act="push-send">Gönder</button><p id="status" role="status"></p>');
+  if(k!=='d12122d1-a278-44d5-b3a5-cada403aaf3c')$('pkey').value=k;$('pmsj').focus();
 }
 async function pushSend(b){
   const t=$('pbas').value.trim(),m=$('pmsj').value.trim(),k=$('pkey').value.trim();
   if(!t||!m)return status('Başlık ve mesaj gerekli.');
-  if(!k)return status('OneSignal REST API Key gerekli.');
-  try{localStorage.setItem(PUSH.saklama,k)}catch{}
   b.disabled=true;status('Gönderiliyor…');
   try{
     let out;
     try{out=await sb('rpc/pala_bildir',{method:'POST',body:{sifre,anahtar:k,baslik:t,mesaj:m}})}
     catch(e){throw new Error(e.status===404?'Bildirim kurulumu eksik: pala-bildirim.sql dosyasını Supabase\'de bir kez çalıştır.':e.status?'Supabase hatası '+e.status:'Bağlantı kurulamadı.')}
+    if(out==='anahtar'){$('pkeyl').hidden=false;$('pkey').value='';$('pkey').focus();throw new Error('REST API Key gerekli (App ID değil). Bir kez gir, sonra sorulmaz.')}
     if(out!=='ok')throw new Error(HATA[out]||out);
+    try{localStorage.removeItem(PUSH.saklama)}catch{}
     status('✓ Bildirim gönderildi.');
   }catch(e){status('Gönderilemedi: '+e.message)}
   b.disabled=false;
