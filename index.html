@@ -1803,7 +1803,7 @@ async function logoFile(key,file){
     if(await putLogo(key,c.toDataURL('image/png')))toast('Logo kaydedildi');
   }catch(e){toast('Bu görsel açılamadı. PNG ya da JPG dene.')}
 }
-const PUSH={app:'d12122d1-a278-44d5-b3a5-cada403aaf3c',saklama:'pala_bugun_nerede_onesignal_rest_key'};
+const PUSH={saklama:'pala_bugun_nerede_onesignal_rest_key'};
 function pushSheet(){
   let k='';try{k=localStorage.getItem(PUSH.saklama)||''}catch{}
   open('<h3>Herkese bildirim</h3><label>Başlık<input id="pbas" value="PALA Bugün Nerede?"></label><label>Mesaj<input id="pmsj" autocomplete="off"></label><label>OneSignal REST API Key<input id="pkey" type="password" autocomplete="off"></label><button class="big" data-act="push-send">Gönder</button><p id="status" role="status"></p>');
@@ -1816,11 +1816,10 @@ async function pushSend(b){
   try{localStorage.setItem(PUSH.saklama,k)}catch{}
   b.disabled=true;status('Gönderiliyor…');
   try{
-    const r=await fetch('https://api.onesignal.com/notifications',{method:'POST',headers:{'Content-Type':'application/json',Authorization:(k.startsWith('os_v2_')?'Key ':'Basic ')+k},
-      body:JSON.stringify({app_id:PUSH.app,included_segments:['Total Subscriptions'],headings:{tr:t,en:t},contents:{tr:m,en:m}})});
-    const d=await r.json().catch(()=>({}));
-    // OneSignal abone yokken de 200 döner; id boşsa bildirim gitmemiştir
-    if(!r.ok||!d.id)throw new Error(d.errors?.[0]||(Array.isArray(d.errors)?'':JSON.stringify(d.errors||''))||`HTTP ${r.status}`);
+    let out;
+    try{out=await sb('rpc/pala_bildir',{method:'POST',body:{sifre,anahtar:k,baslik:t,mesaj:m}})}
+    catch(e){throw new Error(e.status===404?'Bildirim kurulumu eksik: pala-bildirim.sql dosyasını Supabase\'de bir kez çalıştır.':e.status?'Supabase hatası '+e.status:'Bağlantı kurulamadı.')}
+    if(out!=='ok')throw new Error(HATA[out]||out);
     status('✓ Bildirim gönderildi.');
   }catch(e){status('Gönderilemedi: '+e.message)}
   b.disabled=false;
