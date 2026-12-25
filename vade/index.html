@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Vade</title>
+<meta name="description" content="Kart taksitlerinin aylara göre toplam ödemesi.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0e11"><meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Vade">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d0e11;--panel:#16181d;--soft:#1c1f25;--line:#30343c;--ink:#f6f4ef;--mute:#a7abb3;--mint:#a9f0d3;--red:#d8342b;--btn:var(--mint);--btnink:#0d0e11;--bad:#ff8f84;--qnb:#c05cb0;--is:#3f93e8;--ziraat:#e8663f;--other:#8fa7a0}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:12px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-weight:800;font-stretch:125%;line-height:1.1;margin:0;letter-spacing:-.01em}h2{font-size:clamp(23px,3.4vw,34px)}h3{font-size:18px}p{margin:0}.mute{color:var(--mute)}
+.band{padding:clamp(28px,4.5vw,56px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}[hidden]{display:none!important}
+.b{min-height:46px;padding:10px 22px;border:0;background:var(--red);color:#fff;font-weight:700;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));transition:filter .15s}.b:hover{filter:brightness(1.14)}
+.b.g{background:var(--line)}.b:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}.b:focus-visible{outline-offset:-5px;outline-color:#fff}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.scroll{overflow-x:auto}.r{text-align:right}td,th,.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#hero{position:relative;overflow:hidden;padding:calc(12px + env(safe-area-inset-top)) max(4vw,16px) 20px;background:linear-gradient(115deg,#0d0e11 20%,#171a20)}
+#hero>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#hero .in{position:relative}
+.top{display:flex;align-items:center;gap:14px;min-height:46px;margin-bottom:14px}.top svg{height:25px;width:112px;margin-right:auto;display:block}#mode{font-size:14px;color:var(--mute)}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 36px;align-items:end}
+.nav{display:flex;align-items:center;gap:4px}.nav button{width:44px;height:44px;border:1px solid var(--line);background:#0d0e11b3;font-size:22px;line-height:1}.nav h1{font-size:clamp(18px,1.9vw,22px);padding:0 10px;white-space:nowrap}#today{width:auto;font-size:14px;font-weight:600;padding:0 12px;color:var(--mint)}
+.tot{margin-top:12px}.tot span{color:var(--mute);font-size:15px}#total{font-size:clamp(38px,4.7vw,58px);font-weight:900;line-height:1;white-space:nowrap;letter-spacing:-.03em}#total small{font-size:.4em;letter-spacing:0;margin-left:.3em;color:var(--mint)}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cc{position:relative;overflow:hidden;border:0;text-align:left;border-radius:9px;padding:13px 15px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:var(--k);box-shadow:0 10px 24px #0009,inset 0 1px 0 #ffffff73,inset 0 0 0 1px #ffffff1f;transition:transform .2s}
+.cc:hover{transform:translateY(-3px)}.cc:active{transform:none}.cc canvas{position:absolute;inset:0;width:100%;height:100%}.cc::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,#fff0 34%,#ffffff2e 47%,#fff0 60%);pointer-events:none}
+.cc>*:not(canvas){position:relative}.cc::after{position:absolute!important}.cc b{display:flex;justify-content:space-between;gap:6px;font-size:16px;font-weight:700;line-height:1.2}.cc b i{font:400 25px/18px Archivo,sans-serif}.cc .num{font-size:clamp(17px,1.8vw,22px);font-stretch:110%;white-space:nowrap}
+.k-qnb{--k:linear-gradient(140deg,#9a2f72,#4c0f37 80%)}.k-is{--k:linear-gradient(140deg,#2a72c8,#0b2c60 80%)}.k-ziraat{--k:linear-gradient(140deg,#d24e26,#6d1a0a 80%)}.k-other{--k:#3c5650}
+#note{padding:10px max(4vw,16px);background:var(--soft);text-align:center}
+
+#ay{padding-block:24px 6px}#ay .head{margin-bottom:12px;align-items:baseline}
+#strip{display:flex;overflow-x:auto;scrollbar-width:none;background:var(--panel);scroll-snap-type:x proximity}#strip::-webkit-scrollbar{display:none}
+#strip button{position:relative;flex:1 0 146px;text-align:left;border:0;border-right:2px dashed #0d0e11;background:none;padding:14px 16px 13px;min-height:88px;scroll-snap-align:start}
+#strip button::before,#strip button::after{content:"";position:absolute;right:-8px;width:14px;height:14px;border-radius:50%;background:var(--bg);z-index:1}#strip button::before{top:-7px}#strip button::after{bottom:-7px}#strip button:last-child{border:0}
+#strip span{display:block;font-size:14px;color:var(--mute)}#strip b{display:block;font-size:17px;font-weight:800;white-space:nowrap}#strip i{display:block;height:3px;background:var(--mint);margin-top:9px;min-width:2px}#strip .nil b{color:var(--mute);font-weight:500}
+#strip [aria-pressed=true]{background:var(--ink);color:#0d0e11}#strip [aria-pressed=true] span,#strip [aria-pressed=true] b{color:inherit}#strip [aria-pressed=true] i{background:var(--red)}#strip :focus-visible{outline-offset:-4px}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tools input{min-height:44px;width:180px;padding:8px 14px;border:1px solid var(--line);border-radius:2px;background:var(--panel)}
+.fil{min-height:44px;padding:8px 14px;border-radius:2px;border:1px solid var(--line);background:none;font-weight:500;white-space:nowrap}.fil[aria-pressed=true]{background:var(--ink);color:#0d0e11;border-color:var(--ink)}
+table{border-collapse:collapse;width:100%}th{font-size:14px;font-weight:500;color:var(--mute);text-align:left;padding:10px 12px;border-bottom:1px solid var(--ink);white-space:nowrap}th.r{text-align:right}
+td{padding:14px 12px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{padding-left:0}td:last-child,th:last-child{padding-right:0}
+tbody b{font-weight:700;overflow-wrap:anywhere}.nw{white-space:nowrap}.dot{display:inline-block;width:11px;height:11px;background:var(--s);margin-right:8px;transform:skewX(-20deg)}
+.s-qnb{--s:var(--qnb)}.s-is{--s:var(--is)}.s-ziraat{--s:var(--ziraat)}.s-other{--s:var(--other)}
+.pips{display:inline-flex;gap:3px;margin-left:10px}.pips i{width:6px;height:12px;background:var(--line);transform:skewX(-20deg)}.pips i.on{background:var(--s)}
+tfoot td{border:0;font-weight:700}#mt tfoot .r{font-size:22px;font-weight:800;font-stretch:112%;white-space:nowrap}
+.empty{padding:28px 24px;background:var(--panel);display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
+.sm{min-height:44px;padding:6px 14px;border-radius:2px;border:1px solid var(--line);background:none;font-weight:500}.sm.del{color:var(--bad)}.acts{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:820px){#mt thead,#el thead{display:none}#mt tr,#el tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line)}#mt td,#el td{display:block;border:0;padding:0}#mt tfoot tr{display:flex;justify-content:space-between;border:0}#mt tfoot td:empty{display:none}
+.c1{grid-area:1/1;font-size:17px}.c2{grid-area:2/1}.c3{grid-area:3/1;color:var(--mute)}.c4{grid-area:2/2;text-align:right}.c5{grid-area:1/2;font-size:17px}.c6{grid-area:3/2;text-align:right}
+#fils{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.fil{flex:none}.tools input{flex:1 1 180px}}
+
+#mx .scroll{background:var(--panel);padding:4px 16px 8px 0}#mx td,#mx th{padding:12px;white-space:nowrap}#mx th button{all:unset;cursor:pointer;padding:9px 0;font-weight:700;color:var(--ink)}#mx th button:focus-visible{outline:2px solid var(--mint)}
+#mx .name{position:sticky;left:0;background:var(--panel);z-index:1;padding-left:16px;max-width:40vw;white-space:normal;min-width:clamp(128px,17vw,210px)}#mx .name small{display:block;color:var(--mute);font-size:14px;font-weight:400}
+#mx .sel{background:#2a2e36}#mx .past{color:var(--mute)}#mx tfoot tr:first-child td{border-top:1px solid var(--ink)}#mx tfoot td{padding-block:8px;font-weight:500}#mx tfoot tr:last-child td{font-weight:800;font-size:17px;color:var(--mint)}
+
+#cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 44px;margin-top:28px}#cg figure{margin:0}#cg figure:first-child{grid-column:1/-1}#cg figcaption{margin-bottom:14px}#cg figcaption span{color:var(--mute);font-size:15px}#cg svg{display:block;width:100%;height:280px;overflow:visible}#cg #c2{height:430px}#cg text{fill:var(--mute);font-size:13px}#cg text.v{fill:var(--ink);font-weight:700}
+.leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:8px}.hb{display:grid;gap:16px}.hb p{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px}.hb i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--s);min-width:3px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:#0d0e11;padding:10px 14px;font-size:14px;max-width:260px}#tip div{display:flex;justify-content:space-between;gap:18px}
+@media(max-width:760px){#cg{grid-template-columns:minmax(0,1fr)}#cg #c2{height:280px}}
+
+#admin{position:relative;overflow:hidden;background:#131519;border-top:1px solid var(--line);padding-bottom:calc(48px + env(safe-area-inset-bottom))}#admin>canvas{position:absolute;inset:0;width:100%;height:220px;pointer-events:none}#admin .in{position:relative}
+.box{background:var(--panel);border:1px solid var(--line);padding:clamp(16px,3vw,28px);margin-top:18px}
+label,.lb{display:block;font-weight:500;font-size:15px}.f{display:block;width:100%;min-height:50px;margin-top:6px;padding:10px 14px;border:1px solid #4a4f59;border-radius:2px;background:var(--bg);font-size:16px;font-weight:400;text-align:left}.f::placeholder{color:#8b8f98}input[type=date].f{appearance:none;-webkit-appearance:none}.f.bad{border-color:var(--bad)}
+.err{color:var(--bad);font-weight:500}.w{grid-column:1/-1}
+#cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:18px}#cs form{border-top:3px solid var(--s);background:var(--soft);padding:16px;display:grid;gap:14px;grid-template-columns:1fr 1fr;align-content:start}
+dialog{border:1px solid var(--line);padding:22px;width:min(420px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 30px 90px #000;max-height:calc(100dvh - 20px);overflow:auto}dialog::backdrop{background:#060709d9}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:12px}dialog .pk{position:relative;display:block;width:100%;color:#fff;background:var(--k);border:0;border-radius:9px;padding:20px 18px;margin-top:12px;text-align:left;font-size:18px;font-weight:700;box-shadow:inset 0 1px 0 #ffffff73}
+#fdg{width:min(860px,calc(100vw - 20px))}#ef{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px}.fs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-content:start}.q{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.q .fil{min-width:44px;padding:8px 10px}
+#pv{background:var(--soft);padding:18px;align-self:start}#pv ol{list-style:none;margin:12px 0 0;padding:0;max-height:330px;overflow:auto}#pv li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px dashed #4a4f59}#pv li b{white-space:nowrap}
+#ld form{display:grid;gap:16px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:var(--ink);color:#0d0e11;padding:8px 10px 8px 18px;min-height:54px;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);box-shadow:0 14px 44px #000c;font-weight:500}#toast button{flex:none;min-height:40px;border:0;background:#0d0e11;color:#fff;font-weight:700;padding:6px 14px}
+@media(max-width:800px){#ef{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr);gap:12px}.top{margin-bottom:8px}#mode,#today,.tot span{display:none}.pay{display:flex;align-items:center;justify-content:space-between;gap:8px}.tot{margin:0}#total{font-size:clamp(21px,6.8vw,34px);font-stretch:100%}.nav{gap:0}.nav button{width:40px}.nav h1{font-size:15px;font-stretch:100%;padding:0 7px}#cards{gap:8px}.cc{min-height:78px;padding:10px;border-radius:7px}.cc b{font-size:14px}.cc b i{display:none}.cc .num{font-size:clamp(13px,3.8vw,17px);font-stretch:100%}#hero{padding-bottom:14px}#add{padding-inline:18px}h2{font-stretch:112%}}
+@media(max-width:380px){.fs{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header id="hero"><canvas aria-hidden="true"></canvas><div class="in">
+<div class="top"><svg viewBox="0 0 126 28" role="img" aria-label="Vade"><path d="M0 0h9l11.5 28h-9z" fill="#f6f4ef"/><path d="M25 0h9l-2.3 5.6h-9zM21.9 7.6h9l-2.3 5.6h-9zM18.8 15.2h9l-3.4 8.2h-3.7l-2.3-5.6z" fill="#a9f0d3"/><path fill="#f6f4ef" fill-rule="evenodd" d="M40 28 51.500 0h8L71 28h-9L55.500 11.500 49 28zM76 0h15l8 8v12l-8 8H76zM84.500 7.500v13H88l3-3v-7l-3-3zM104 0h22v7h-22zM104 10.500h18v7h-18zM104 21h22v7h-22z"/></svg><span id="mode">Misafir görünümü</span><button class="b" id="add" hidden>Harcama ekle</button></div>
+<div class="stage"><div class="pay"><div class="nav"><button id="prev" aria-label="Önceki ay">‹</button><h1 id="month">&nbsp;</h1><button id="next" aria-label="Sonraki ay">›</button><button id="today" hidden>Bu ay</button></div>
+<div class="tot"><span>Toplam ödeme</span><div id="total" class="num" aria-live="polite">–</div></div></div><div id="cards"></div></div>
+</div></header>
+<p id="note" role="status">Kayıtlar yükleniyor…</p>
+<section class="band" id="ay"><div class="in"><div class="head"><h3>Aylara göre toplam</h3><p class="mute" id="left"></p></div><div id="strip"></div></div></section>
+<section class="band"><div class="in"><div class="head"><h2 id="mth">Ayın harcamaları</h2><div class="tools"><span id="fils" class="tools"></span><input id="q" type="search" placeholder="Harcama ara" aria-label="Harcama ara"></div></div><div id="mt"></div></div></section>
+<section class="band" id="yearly" style="padding-top:8px"><div class="in"><div class="head"><div><h2>Aylık tablo</h2><p class="mute">Her taksit, ödeneceği ayın sütununda. Aya dokununca detayı açılır.</p></div></div><div id="mx"></div></div></section>
+<section class="band" style="padding-top:8px"><div class="in"><div class="head" style="margin:0"><div><h2>Grafikler</h2><p class="mute">Aylık yük, borcun erimesi, kart dağılımı ve en büyük harcamalar.</p></div><button class="b g" id="ct" aria-expanded="false" aria-controls="cg">Grafikleri göster</button></div>
+<div id="cg" hidden>
+<figure><figcaption><h3>Önümüzdeki 12 ayın ödemeleri</h3><div class="leg" id="leg"></div></figcaption><svg id="c1" role="img" aria-label="Aylara göre kart ödemeleri"></svg></figure>
+<figure><figcaption><h3>Borç nasıl eriyor</h3><span>Her ayın ödemeleri yapıldıktan sonra kalan</span></figcaption><svg id="c2" role="img" aria-label="Ay sonunda kalan borç"></svg></figure>
+<figure><figcaption><h3>Kalan borcun kartlara dağılımı</h3><span>Bugünden sonra ödenecek taksitler</span></figcaption><div class="hb" id="c3"></div><figcaption style="margin-top:32px"><h3>En büyük harcamalar</h3><span>Toplam tutara göre ilk beş</span></figcaption><div class="hb" id="c4"></div></figure>
+</div></div></section>
+<div id="tip" hidden></div>
+<footer class="band" id="admin"><canvas aria-hidden="true"></canvas><div class="in">
+<div class="head" style="margin:0"><div><h2>Yönetici paneli</h2><p class="mute" id="am" role="status"></p></div><div class="acts"><button class="b g" id="out" hidden>Çıkış yap</button><button class="b" id="ab">Yönetici girişi</button></div></div>
+<div id="ap" hidden>
+<div class="box"><div class="head"><div><h3>Tüm harcamalar</h3><span class="mute" id="lc"></span></div><button class="b" id="add2">Harcama ekle</button></div><div id="el"></div></div>
+<div class="box"><h3>Kart ayarları</h3><p class="mute" style="margin-top:6px">Kesim günü geçen işlemler bir sonraki ekstreye yazılır.</p><div id="cs"></div></div>
+</div></div></footer>
+<dialog id="fdg" aria-labelledby="eh"><form id="ef" novalidate><div class="fs"><div class="w fh"><h3 id="eh">Yeni harcama</h3><button type="button" class="sm" data-close>Kapat</button></div>
+<label class="w">Harcama açıklaması<input class="f" id="fd" maxlength="80" autocomplete="off" list="dl"></label>
+<label>Tutar (TL)<input class="f" id="fa" inputmode="decimal" autocomplete="off"></label>
+<div><span class="lb" id="kl">Kart</span><button type="button" class="f" id="fk" aria-haspopup="dialog" aria-labelledby="kl fk">Kart seç</button></div>
+<div class="w"><label>Taksit sayısı<input class="f" id="fn" type="number" inputmode="numeric" min="1" max="36" value="1"></label><div class="q" id="nq"></div></div>
+<div class="w"><label>İşlem günü<input class="f" id="ft" type="date"></label><div class="q"><button type="button" class="fil" data-ago="0">Bugün</button><button type="button" class="fil" data-ago="1">Dün</button></div></div>
+<p class="w err" id="ee" role="alert" hidden></p><button class="b w" id="es">Harcamayı kaydet</button></div>
+<div id="pv" aria-live="polite"></div></form><datalist id="dl"></datalist></dialog>
+<dialog id="kd" aria-labelledby="kdt"><div class="fh"><h3 id="kdt">Hangi kartla?</h3><button class="sm" data-close>Kapat</button></div><div id="kb"></div></dialog>
+<dialog id="ld" aria-labelledby="lt"><div class="fh"><h3 id="lt">Yönetici girişi</h3><button class="sm" data-close>Kapat</button></div><form novalidate><p class="mute" id="lp"></p><input type="text" name="username" autocomplete="username" value="vade" hidden><label>Şifre<input class="f" id="p1" type="password" autocomplete="current-password" maxlength="72"></label><label id="p2l" hidden>Şifre tekrar<input class="f" id="p2" type="password" autocomplete="new-password" maxlength="72"></label><p class="err" id="le" role="alert" hidden></p><button class="b" id="lb">Giriş yap</button></form></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Geri al</button></div>
+<script>
+/* ---- Taksit kuralları (saf fonksiyonlar) ---- */
+const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const dim=i=>new Date(Math.floor(i/12),i%12+1,0).getDate();           // i = yıl*12+ay
+const iso=(i,d)=>`${Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}-${String(Math.min(d,dim(i))).padStart(2,'0')}`;
+const idx=s=>+s.slice(0,4)*12+ +s.slice(5,7)-1;
+// Kart kuralı "bugünden sonrası için" değiştiyse eski işlemler eski kuralla kalır (hist: eskiden yeniye)
+const rule=(c,date)=>(c.hist||[]).find(h=>date<h.until)||c;
+function plan(x,c){
+  const r=rule(c,x.date),m=idx(x.date),d=+x.date.slice(8),cut=Math.min(r.cut,dim(m));
+  const st=d<cut||(d===cut&&r.same!==false)?m:m+1, first=st+(r.pay<=r.cut?1:0);
+  const base=Math.floor(x.kurus/x.n),rest=x.kurus-base*x.n;            // kuruş farkı ilk taksite
+  return Array.from({length:x.n},(_,i)=>({m:first+i,due:iso(first+i,c.pay),cutd:iso(st+i,r.cut),k:base+(i?0:rest),i:i+1}));
+}
+function money(s){
+  s=String(s).replace(/tl|₺|\s/gi,'');
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  return /^\d+(\.\d{1,2})?$/.test(s)?Math.round(+s*100):0;
+}
+</script>
+<script>
+{
+const BULUT='https://zfdklqtqhhvfjyglragu.supabase.co/rest/v1/rpc/vade_api',ANAHTAR='sb_publishable_O5MS-_K1Evcz4iDaKyGMeA_LgrTumn_'; // herkese açık istemci anahtarı
+const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS={get:k=>{try{return localStorage.getItem('vade.'+k)}catch{return null}},set:(k,v)=>{try{v?localStorage.setItem('vade.'+k,v):localStorage.removeItem('vade.'+k)}catch{}}};
+const nf=k=>(k/100).toLocaleString('tr-TR',{minimumFractionDigits:k%100?2:0,maximumFractionDigits:2}),tl=k=>nf(k)+' TL';
+const mn=i=>AY[i%12]+' '+Math.floor(i/12),ms=i=>AY[i%12].slice(0,3)+' '+String(Math.floor(i/12)).slice(2);
+const dn=(s,y)=>+s.slice(8)+' '+AY[+s.slice(5,7)-1]+(y?' '+s.slice(0,4):'');
+const now=()=>{const d=new Date;return iso(d.getFullYear()*12+d.getMonth(),d.getDate())};
+const kid=id=>['qnb','is','ziraat'].includes(id)?id:'other';
+const S={cards:[],ex:[],month:null,fil:'',q:'',charts:false,open:false,edit:null,card:'',dt:false};
+let key=LS.get('anahtar'),conn='wait',kod='',P=[],known=false,after=null;
+const card=id=>S.cards.find(c=>c.id===id);
+
+/* ---- Gravür: banknot çizgileri, her kartta farklı rozet ---- */
+function rosette(g,x,y,R,n,m,col){g.strokeStyle=col;for(let k=0;k<m;k++){g.beginPath();const f=(k>>1)/(m>>1),s=k%2?1:-1;for(let i=0;i<=360;i++){const a=i*Math.PI/180,r=R*(.22+.78*f)*(1+.13*Math.sin(n*a+s*f*2.6));g[i?'lineTo':'moveTo'](x+r*Math.cos(a),y+r*Math.sin(a))}g.stroke()}}
+function weave(g,W,y,A,n,col,fr){g.strokeStyle=col;for(let k=0;k<n;k++){g.beginPath();const p=k/n*Math.PI;for(let x=-4;x<=W+4;x+=4){const t=x/W*Math.PI*fr;g[x<0?'moveTo':'lineTo'](x,y+A*Math.sin(t+p)*Math.cos(t*.37-p*.6))}g.stroke()}}
+function engrave(c,fn){const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const d=Math.min(devicePixelRatio||1,2);c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.scale(d,d);g.lineWidth=.7;fn(g,W,H)}
+const foil=(g,W,H,a)=>{const l=g.createLinearGradient(0,0,W,H);l.addColorStop(0,`rgba(169,240,211,${a*.25})`);l.addColorStop(.5,`rgba(169,240,211,${a})`);l.addColorStop(.72,`rgba(246,244,239,${a})`);l.addColorStop(1,`rgba(255,96,82,${a*1.15})`);return l};
+function art(){engrave($('hero').querySelector('canvas'),(g,W,H)=>{const f=foil(g,W,H,.34);weave(g,W,H*.62,H*.5,26,f,W/190);rosette(g,W*.86,H*.3,Math.max(H*.8,190),14,24,f)});
+  engrave($('admin').querySelector('canvas'),(g,W,H)=>weave(g,W,H*.35,H*.42,22,foil(g,W,H,.17),W/210))}
+const PET={qnb:[9,.98,.25],is:[16,.92,.85],ziraat:[6,1,.5]};
+function cardArt(){document.querySelectorAll('.cc canvas').forEach(c=>engrave(c,(g,W,H)=>{const p=PET[c.dataset.a]||[12,.9,.5];g.lineWidth=.65;rosette(g,W*p[1],H*p[2],H*.95,p[0],19,'rgba(255,255,255,.27)')}))}
+
+/* ---- Çizim ---- */
+function build(){P=S.ex.filter(x=>card(x.card)&&x.n>0&&x.kurus>0).map(x=>({x,c:card(x.card),p:plan(x,card(x.card))}))}
+const all=()=>P.flatMap(o=>o.p.map(t=>({...t,x:o.x,c:o.c})));
+const defMonth=()=>idx(now()),cur=()=>S.month??defMonth(),sum=a=>a.reduce((s,z)=>s+z.k,0);
+function render(){build();const A=all(),m=cur(),t=now(),M=A.filter(z=>z.m===m),left=A.filter(z=>z.due>=t);
+  $('month').textContent=mn(m);$('today').hidden=m===defMonth();$('total').innerHTML=known?nf(sum(M))+'<small>TL</small>':'–';
+  $('left').textContent=left.length?`Kalan toplam borç ${tl(sum(left))}, son taksit ${mn(Math.max(...left.map(z=>z.m)))}`:'';$('add').hidden=!key;$('mode').hidden=!!key;
+  strip(A,m);
+  $('cards').innerHTML=S.cards.map(c=>{const k=tl(sum(M.filter(z=>z.c===c)));return `<button class="cc k-${kid(c.id)}" data-card="${e(c.id)}" aria-label="${e(c.name)}, ${k}. ${key?'Harcama ekle':'Bu kartın harcamalarını göster'}"><canvas data-a="${kid(c.id)}" aria-hidden="true"></canvas><b>${e(c.name)}${key?'<i>+</i>':''}</b><span class="num">${k}</span></button>`}).join('');cardArt();
+  const n=$('note');n.hidden=conn==='ok';n.textContent=conn==='wait'?'Kayıtlar yükleniyor…':known?'İnternete ulaşılamıyor. Son bilinen kayıtlar gösteriliyor.':'Buluta ulaşılamadı. Bağlantı gelince kayıtlar kendiliğinden görünecek.';
+  $('fils').innerHTML=[{id:'',name:'Tümü'},...S.cards].map(c=>`<button class="fil" data-fil="${e(c.id)}" aria-pressed="${S.fil===c.id}">${e(c.name)}</button>`).join('');
+  table();matrix();if(S.charts)charts();adminList();
+}
+function strip(A,m){const c0=idx(now()),by={};A.forEach(z=>by[z.m]=(by[z.m]||0)+z.k);const k=Object.keys(by).map(Number),lo=Math.min(c0,m,...k),hi=Math.max(c0+11,m,...k),mx=Math.max(1,...Object.values(by)),b=$('strip'),first=!b.children.length,sl=b.scrollLeft;
+  b.innerHTML=Array.from({length:hi-lo+1},(_,i)=>lo+i).map(i=>`<button data-m="${i}" class="${by[i]?'':'nil'}" aria-pressed="${i===m}"><span>${mn(i)}</span><b>${nf(by[i]||0)} TL</b><i style="width:${(by[i]||0)/mx*100}%"></i></button>`).join('');
+  b.scrollLeft=sl;const s=b.querySelector('[aria-pressed=true]'),x=s.offsetLeft-b.offsetLeft;if(first||x<b.scrollLeft||x+s.offsetWidth>b.scrollLeft+b.clientWidth)b.scrollLeft=x-4}
+const none=()=>`<div class="empty"><div><h3>${known?'Henüz harcama yok':'Kayıtlar bekleniyor'}</h3><p class="mute">${known?'İlk harcama girilince taksitler burada aylarına dağılır.':'Bulut bağlantısı kurulunca dolar.'}</p></div>${known&&key?'<button class="b" data-new>Harcama ekle</button>':''}</div>`;
+function table(){const m=cur();$('mth').textContent=mn(m)+' harcamaları';if(!P.length)return void($('mt').innerHTML=none());
+  const q=S.q.toLocaleLowerCase('tr'),R=all().filter(z=>z.m===m&&(!S.fil||z.x.card===S.fil)&&z.x.desc.toLocaleLowerCase('tr').includes(q)).sort((a,b)=>b.k-a.k);
+  $('mt').innerHTML=R.length?`<table><thead><tr><th>Harcama</th><th>Kart</th><th>İşlem günü</th><th>Taksit</th><th class="r">Bu ay</th>${key?'<th></th>':''}</tr></thead><tbody>${R.map(z=>`<tr class="s-${kid(z.x.card)}"><td class="c1"><b>${e(z.x.desc)}</b></td><td class="c2 nw"><i class="dot"></i>${e(z.c.name)}</td><td class="c3 nw">${dn(z.x.date,1)}</td><td class="c4 nw">${z.x.n===1?'Tek çekim':`${z.i}/${z.x.n}`}${z.x.n>1&&z.x.n<13?`<span class="pips" aria-hidden="true">${Array.from({length:z.x.n},(_,i)=>`<i class="${i<z.i?'on':''}"></i>`).join('')}</span>`:''}</td><td class="c5 r nw"><b>${tl(z.k)}</b></td>${key?`<td class="c6 r"><button class="sm" data-edit="${e(z.x.id)}" aria-label="${e(z.x.desc)} düzenle">Düzenle</button></td>`:''}</tr>`).join('')}</tbody><tfoot><tr><td colspan="4">Toplam</td><td class="r">${tl(sum(R))}</td>${key?'<td></td>':''}</tr></tfoot></table>`:`<div class="empty"><p>${S.q||S.fil?'Bu filtreyle eşleşen harcama yok.':'Bu ay ödenecek taksit yok.'}</p></div>`;
+}
+function matrix(){if(!P.length)return void($('mx').innerHTML=none());
+  const old=$('mx').querySelector('.scroll'),keep=old&&old.scrollLeft,A=all(),c0=idx(now()),sel=cur(),lo=Math.min(...A.map(z=>z.m)),hi=Math.max(...A.map(z=>z.m)),C=[];for(let i=lo;i<=hi;i++)C.push(i);
+  const cl=i=>`r${i===sel?' sel':''}${i<c0?' past':''}`,by={};A.forEach(z=>{by[z.m]??={t:0};by[z.m].t+=z.k;by[z.m][z.x.card]=(by[z.m][z.x.card]||0)+z.k});
+  $('mx').innerHTML=`<div class="scroll" tabindex="0" role="region" aria-label="Aylık taksit tablosu"><table><thead><tr><th class="name">Harcama</th><th class="r">Tutar</th>${C.map(i=>`<th class="${cl(i)}"><button data-m="${i}" aria-label="${mn(i)} detayını aç">${ms(i)}</button></th>`).join('')}</tr></thead><tbody>${[...P].sort((a,b)=>a.x.date<b.x.date?1:-1).map(o=>`<tr class="s-${kid(o.x.card)}"><td class="name"><b>${e(o.x.desc)}</b><small><i class="dot"></i>${e(o.c.name)}, ${o.x.n===1?'tek çekim':o.x.n+' taksit'}</small></td><td class="r">${nf(o.x.kurus)}</td>${C.map(i=>{const z=o.p.find(t=>t.m===i);return `<td class="${cl(i)}">${z?nf(z.k):''}</td>`}).join('')}</tr>`).join('')}</tbody><tfoot>${S.cards.map(c=>`<tr class="s-${kid(c.id)}"><td class="name"><i class="dot"></i>${e(c.name)}</td><td class="r">${nf(sum(A.filter(z=>z.c===c)))}</td>${C.map(i=>`<td class="${cl(i)}">${by[i]?.[c.id]?nf(by[i][c.id]):''}</td>`).join('')}</tr>`).join('')}<tr><td class="name">Toplam (TL)</td><td class="r">${nf(sum(A))}</td>${C.map(i=>`<td class="${cl(i)}">${nf(by[i]?.t||0)}</td>`).join('')}</tr></tfoot></table></div>`;
+  const s=$('mx').firstChild;if(keep!=null)s.scrollLeft=keep;else{const h=s.querySelector(`[data-m="${c0}"]`);if(h){const w=s.querySelector('.name').offsetWidth;s.scrollLeft=h.parentNode.offsetLeft-w-90}}
+}
+/* ---- Grafikler ---- */
+const TIP=new Map;let tid=0;const tip=h=>{TIP.set(++tid+'',h);return `data-tip="${tid}" tabindex="0"`};
+const nice=v=>{const p=10**Math.floor(Math.log10(v||1));return [1,2,2.5,5,10].map(k=>k*p).find(k=>k>=v)};
+const short=v=>v>=1e6?(v/1e6).toLocaleString('tr-TR',{maximumFractionDigits:1})+' Mn':v>=1e4?(v/1e3).toLocaleString('tr-TR',{maximumFractionDigits:1})+' B':v.toLocaleString('tr-TR',{maximumFractionDigits:0});
+function frame(svg,max,n){const W=svg.clientWidth,H=svg.clientHeight,l=52,r=8,t=22,b=30,st=nice(max/4),top=st*Math.max(1,Math.ceil(max/st)),y=v=>H-b-(H-t-b)*v/top,bw=(W-l-r)/n;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let g='';for(let v=0;v<=top+1e-6;v+=st)g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${short(v)}</text>`;return{W,H,y,bw,x:i=>l+bw*(i+.5),g,step:Math.ceil(46/bw)}}
+function charts(){TIP.clear();$('tip').hidden=true;const A=all(),c0=idx(now()),t=now(),M=Array.from({length:12},(_,i)=>c0+i),row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+  $('leg').innerHTML=S.cards.map(c=>`<span class="s-${kid(c.id)}"><i class="dot"></i>${e(c.name)}</span>`).join('');
+  const T=M.map(m=>sum(A.filter(z=>z.m===m))),mx=Math.max(...T);
+  {const s=$('c1'),f=frame(s,Math.max(mx/100,100),12),w=Math.min(24,f.bw*.6);s.innerHTML=f.g+M.map((m,i)=>{let a=0,o='',tp=`<b>${mn(m)}</b>`;const on=S.cards.map(c=>[c,sum(A.filter(z=>z.m===m&&z.c===c))]).filter(z=>z[1]);
+    on.forEach(([c,k],j)=>{const y1=f.y((a+k)/100),y0=f.y(a/100)-(j?2:0),h=Math.max(1,y0-y1),X=f.x(i)-w/2,q=j===on.length-1?Math.min(4,h):0;a+=k;tp+=row(e(c.name),tl(k));o+=`<path fill="var(--${kid(c.id)})" d="M${X} ${y0}V${y1+q}q0 ${-q} ${q} ${-q}h${w-2*q}q${q} 0 ${q} ${q}V${y0}z"/>`});
+    return o+(T[i]&&T[i]===mx&&T.indexOf(mx)===i?`<text class="v" x="${f.x(i)}" y="${f.y(T[i]/100)-8}" text-anchor="${i?'middle':'start'}">${tl(T[i])}</text>`:'')+(i%f.step?'':`<text x="${f.x(i)}" y="${f.H-8}" text-anchor="middle">${ms(m)}</text>`)+`<rect x="${f.x(i)-f.bw/2}" y="0" width="${f.bw}" height="${f.H}" fill="transparent" ${tip(tp+row('Toplam',tl(T[i])))}/>`}).join('')}
+  {const s=$('c2'),L=A.filter(z=>z.due>=t),R=M.map(m=>sum(L.filter(z=>z.m>m))),D=[sum(L),...R],f=frame(s,Math.max(D[0]/100,100),13),p=D.map((v,i)=>`${f.x(i)} ${f.y(v/100)}`),lb=['Bugün',...M.map(ms)];
+    s.innerHTML=f.g+`<path d="M${p.join('L')}L${f.x(12)} ${f.y(0)}L${f.x(0)} ${f.y(0)}z" fill="var(--btn)" opacity=".1"/><path d="M${p.join('L')}" fill="none" stroke="var(--btn)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+D.map((v,i)=>`${i?'':`<circle cx="${f.x(0)}" cy="${f.y(v/100)}" r="5" fill="var(--btn)" stroke="var(--bg)" stroke-width="2"/><text class="v" x="${f.x(0)+10}" y="${f.y(v/100)-6}">${tl(v)}</text>`}${i%Math.ceil(56/f.bw)?'':`<text x="${f.x(i)}" y="${f.H-8}" text-anchor="middle">${lb[i]}</text>`}<rect x="${f.x(i)-f.bw/2}" y="0" width="${f.bw}" height="${f.H}" fill="transparent" ${tip(`<b>${i?mn(M[i-1])+' sonunda':'Bugün'}</b>`+row('Kalan',tl(v)))}/>`).join('')}
+  const bars=(a,tot)=>{const m=Math.max(1,...a.map(z=>z.k));return a.length?a.map(z=>`<div class="s-${kid(z.id)}" ${tip(z.t)}><p><span>${e(z.n)}</span><b>${tl(z.k)}</b></p><i style="width:${z.k/m*100}%"></i></div>`).join(''):'<p class="mute">Gösterilecek kayıt yok.</p>'};
+  const L=A.filter(z=>z.due>=t),tt=sum(L)||1;
+  $('c3').innerHTML=bars(S.cards.map(c=>{const k=sum(L.filter(z=>z.c===c));return{id:c.id,n:c.name,k,t:`<b>${e(c.name)}</b>`+row('Kalan',tl(k))+row('Pay','%'+Math.round(k/tt*100))}}));
+  $('c4').innerHTML=bars([...P].sort((a,b)=>b.x.kurus-a.x.kurus).slice(0,5).map(o=>({id:o.x.card,n:o.x.desc,k:o.x.kurus,t:`<b>${e(o.x.desc)}</b>`+row('Kart',e(o.c.name))+row('Taksit',o.x.n)+row('İşlem',dn(o.x.date,1))})));
+}
+function showTip(el,x,y){const b=$('tip');b.innerHTML=TIP.get(el.dataset.tip)||'';b.hidden=false;const r=b.getBoundingClientRect();b.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x+14))+'px';b.style.top=Math.max(8,y-r.height-12)+'px'}
+$('cg').addEventListener('pointermove',v=>{const t=v.target.closest('[data-tip]');t?showTip(t,v.clientX,v.clientY):$('tip').hidden=true});
+$('cg').addEventListener('pointerleave',()=>$('tip').hidden=true);
+$('cg').addEventListener('focusin',v=>{const t=v.target.closest('[data-tip]');if(t){const r=t.getBoundingClientRect();showTip(t,r.left+r.width/2,Math.max(r.top,80))}});$('cg').addEventListener('focusout',()=>$('tip').hidden=true);
+function setCharts(v){S.charts=v;$('cg').hidden=!v;$('ct').textContent=v?'Grafikleri gizle':'Grafikleri göster';$('ct').setAttribute('aria-expanded',v);LS.set('grafik',v?'1':'');if(v)charts()}
+$('ct').onclick=()=>setCharts(!S.charts);
+let rw=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==rw){rw=innerWidth;art();cardArt();if(S.charts)charts()}});ro.observe(document.body);
+
+/* ---- Etkileşim ---- */
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',jump=()=>$('ay').scrollIntoView({behavior:calm()});
+const go=d=>{S.month=cur()+d;render()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('today').onclick=()=>{S.month=null;render()};
+$('q').oninput=v=>{S.q=v.target.value;table()};
+document.addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;const d=b.dataset;
+  if('close' in d)return b.closest('dialog').close();if('new' in d)return openForm();
+  if('card' in d&&key)return openForm(d.card);
+  if('card' in d||'fil' in d){const k=d.card??d.fil;S.fil=S.fil===k?'':k;const q='card' in d?`[data-card="${CSS.escape(k)}"]`:`[data-fil="${CSS.escape(k)}"]`;render();document.querySelector(q)?.focus({preventScroll:true});if('card' in d)$('mth').scrollIntoView({behavior:calm(),block:'center'})}
+  if(d.ago){const t=new Date;t.setDate(t.getDate()-d.ago);$('ft').value=iso(t.getFullYear()*12+t.getMonth(),t.getDate());S.dt=d.ago!=='0';$('ft').classList.remove('bad');preview()}
+  if(d.m){const st=b.closest('#strip');S.month=+d.m;render();if(st)st.querySelector('[aria-pressed=true]').focus({preventScroll:true});else jump()}
+  if(d.edit)startEdit(d.edit);if(d.del)remove(d.del);if(d.n){$('fn').value=d.n;preview()}
+  if(d.pick){S.card=d.pick;pickLabel();$('kd').close();preview()}
+});
+for(const i of['fdg','kd','ld'])$(i).addEventListener('click',v=>{if(v.target===$(i))$(i).close()});
+
+/* ---- Bulut ---- */
+const HATA={yanlis:'Şifre yanlış.',bekle:'Çok fazla yanlış deneme oldu. 15 dakika sonra tekrar dene.',oturum:'Oturum süren doldu, yeniden giriş yap.',gecersiz:'Bilgiler kabul edilmedi, alanları kontrol et.',kurulmadi:'Önce sana gönderilen kurulum bağlantısından şifreni belirle.',kurulu:'Şifre zaten belirlenmiş. Yönetici girişini kullan.',kisa:'Şifre 8 ile 72 karakter arasında olmalı.',ag:'Buluta ulaşılamadı, tekrar dene.'};
+async function api(islem,veri={}){let r;try{const x=await fetch(BULUT,{method:'POST',headers:{apikey:ANAHTAR,'Content-Type':'application/json'},body:JSON.stringify({islem,veri}),signal:AbortSignal.timeout?.(15000)});if(!x.ok)throw 0;r=await x.json()}catch{throw{code:'ag'}}
+  if(!r.ok){if(r.hata==='oturum')logout(true);throw{code:r.hata}}return r}
+const yaz=(islem,veri)=>api(islem,{...veri,anahtar:key});
+let seq=0;function take(r){S.cards=r.cards;S.ex=r.expenses.map(x=>({...x,desc:String(x.desc)}));known=true}
+async function load(){const n=++seq;try{const r=await api('oku');if(n!==seq)return;const raw=JSON.stringify(r),ch=raw!==load.last||conn!=='ok';load.last=raw;take(r);conn='ok';LS.set('son',raw);if(ch){render();settings();if($('fdg').open)pickLabel()}}catch{if(n===seq&&conn!=='yok'){conn='yok';render()}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});addEventListener('online',load);setInterval(()=>{if(!document.hidden)load()},45000);
+
+/* ---- Yönetici ---- */
+let tt;function toast(m,undo,lab='Geri al'){const b=$('toast');b.hidden=false;b.firstChild.textContent=m;const u=b.lastChild;u.hidden=!undo;u.textContent=lab;u.onclick=()=>{b.hidden=true;undo()};clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,undo?9000:4000)}
+async function save(fn,ok,undo){try{await fn();toast(ok,undo);load();return true}catch(x){toast('Kaydedilemedi. '+(HATA[x?.code]||HATA.ag));return false}}
+function logout(q){if(!q&&key)yaz('cikis').catch(()=>{});key=null;LS.set('anahtar','');$('fdg').close();setOpen(false);render()}
+$('out').onclick=()=>logout();
+function login(){const k=!!kod;$('lt').textContent=k?'Yönetici şifreni belirle':'Yönetici girişi';$('lp').textContent=k?'Bu şifreyle harcama ekleyip kart ayarlarını değiştireceksin. En az 8 karakter olsun.':'';$('lp').hidden=!k;$('p2l').hidden=!k;$('p1').autocomplete=k?'new-password':'current-password';$('lb').textContent=k?'Şifreyi kaydet':'Giriş yap';$('le').hidden=true;$('p1').value=$('p2').value='';$('ld').showModal();$('p1').focus()}
+$('ld').querySelector('form').onsubmit=async v=>{v.preventDefault();const er=m=>{$('le').textContent=m;$('le').hidden=false},p=$('p1').value;if(!p)return er('Şifreni yaz.');if(kod&&p!==$('p2').value)return er('İki şifre aynı değil.');if(kod&&p.length<8)return er(HATA.kisa);
+  $('lb').disabled=true;try{const r=await api(kod?'kur':'giris',kod?{kod,sifre:p}:{sifre:p});key=r.anahtar;LS.set('anahtar',key);if(kod){kod='';history.replaceState(null,'',location.pathname)}$('ld').close();setOpen(true);render();toast('Yönetici girişi yapıldı.')}catch(x){if(x?.code==='kurulu'){kod='';history.replaceState(null,'',location.pathname);login()}er(x?.code==='yanlis'&&kod?'Kurulum bağlantısı geçerli değil.':HATA[x?.code]||HATA.ag)}$('lb').disabled=false};
+$('ld').onclose=()=>{$('p1').value=$('p2').value=''};
+function setOpen(v){S.open=v;$('ap').hidden=!v;$('out').hidden=!key;$('ab').textContent=v?'Paneli kapat':key?'Paneli aç':'Yönetici girişi';$('am').textContent=key?'Her kayıt girildiği anda buluta yazılır.':'Harcama ekleme ve kart ayarları yalnızca yöneticiye açıktır.';if(v){adminList();settings()}}
+$('ab').onclick=()=>key?setOpen(!S.open):login();
+$('nq').innerHTML=[1,2,3,6,9,12].map(n=>`<button type="button" class="fil" data-n="${n}" aria-label="${n} taksit">${n}</button>`).join('');
+function openForm(k){if(!key)return login();if(S.edit)reset();if(k)S.card=k;if(!S.dt)$('ft').value=now();showForm()}
+function showForm(){$('dl').innerHTML=[...new Set(S.ex.map(x=>x.desc))].map(x=>`<option value="${e(x)}">`).join('');pickLabel();preview();if(!$('fdg').open)$('fdg').showModal();$('fd').focus()}
+$('add').onclick=$('add2').onclick=()=>openForm();$('fdg').onclose=()=>{if(S.edit)reset()};
+function pickLabel(){$('fk').textContent=card(S.card)?.name||'Kart seç';$('fk').classList.remove('bad')}
+$('fk').onclick=()=>{$('kb').innerHTML=S.cards.map(c=>`<button class="pk k-${kid(c.id)}" data-pick="${e(c.id)}">${e(c.name)}</button>`).join('');$('kd').showModal()};
+const form=()=>({desc:$('fd').value.trim(),kurus:money($('fa').value),card:S.card,n:+$('fn').value,date:$('ft').value}),okN=n=>Number.isInteger(n)&&n>0&&n<37;
+function preview(){const x=form(),c=card(x.card);document.querySelectorAll('#nq button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===x.n));
+  $('pv').innerHTML='<h3>Taksit dağılımı</h3>'+(!c||!x.kurus||!okN(x.n)||!/^20\d\d-/.test(x.date)?'<p class="mute" style="margin-top:8px">Tutarı girince taksitlerin düşeceği aylar burada görünür.</p>':`<ol>${plan(x,c).map(z=>`<li><span>${mn(z.m)}</span><b>${tl(z.k)}</b></li>`).join('')}</ol>`)}
+['fd','fa','fn','ft'].forEach(i=>$(i).addEventListener('input',()=>{if(i==='ft')S.dt=true;$(i).classList.remove('bad');$('ee').hidden=true;preview()}));
+$('fa').onblur=()=>{const k=money($('fa').value);if(k)$('fa').value=nf(k)};
+function reset(){S.edit=null;S.card='';S.dt=false;$('fd').value=$('fa').value='';$('fn').value=1;$('ft').value=now();$('eh').textContent='Yeni harcama';$('es').textContent='Harcamayı kaydet';$('ee').hidden=true;pickLabel();preview()}
+function startEdit(id){const x=S.ex.find(z=>z.id===id);if(!x)return;S.edit=id;S.card=x.card;S.dt=true;$('fd').value=x.desc;$('fa').value=nf(x.kurus);$('fn').value=x.n;$('ft').value=x.date;$('eh').textContent='Harcamayı düzenle';$('es').textContent='Değişikliği kaydet';showForm()}
+$('ef').onsubmit=async v=>{v.preventDefault();if(!S.dt&&!S.edit)$('ft').value=now();const x=form();
+  const er=[[!x.desc,'fd','Harcama açıklamasını yaz.'],[!x.kurus,'fa','Tutarı 2.500 ya da 1.249,90 gibi yaz.'],[!card(x.card),'fk','Bir kart seç.'],[!okN(x.n),'fn','Taksit sayısı 1 ile 36 arasında olmalı.'],[!/^20\d\d-/.test(x.date),'ft','İşlem gününü seç.']].filter(z=>z[0]);
+  er.forEach(z=>$(z[1]).classList.add('bad'));if(er.length){$('ee').textContent=er[0][2];$('ee').hidden=false;$(er[0][1]).focus();return}
+  $('es').disabled=true;x.id=S.edit||(S.nid??=crypto.randomUUID());const f=plan(x,card(x.card))[0].m,ok=await save(()=>yaz('harcama',x),`${x.desc} buluta kaydedildi. İlk ödeme ${mn(f)}.`,f===cur()?null:()=>{S.month=f;render();jump()});$('es').disabled=false;
+  if(ok){$('toast').lastChild.textContent='Göster';S.nid=null;S.ex=[...S.ex.filter(z=>z.id!==x.id),x];reset();$('fdg').close();render()}else{$('ee').textContent=$('toast').firstChild.textContent;$('ee').hidden=false}};
+async function remove(id){const x=S.ex.find(z=>z.id===id);if(!x)return;if(await save(()=>yaz('sil',{id}),x.desc+' silindi.',()=>save(()=>yaz('harcama',x),x.desc+' geri alındı.'))){S.ex=S.ex.filter(z=>z.id!==id);render()}}
+function adminList(){if(!S.open)return;$('lc').textContent=S.ex.length+' kayıt, '+tl(S.ex.reduce((s,x)=>s+x.kurus,0));
+  $('el').innerHTML=S.ex.length?`<table><thead><tr><th>Harcama</th><th>Kart</th><th>İşlem günü</th><th>Taksit</th><th class="r">Tutar</th><th></th></tr></thead><tbody>${[...S.ex].sort((a,b)=>a.date<b.date?1:-1).map(x=>`<tr class="s-${kid(x.card)}"><td class="c1"><b>${e(x.desc)}</b></td><td class="c2 nw"><i class="dot"></i>${e(card(x.card)?.name||x.card)}</td><td class="c3 nw">${dn(x.date,1)}</td><td class="c4 nw">${x.n===1?'Tek çekim':e(x.n)+' taksit'}</td><td class="c5 r nw"><b>${tl(x.kurus)}</b></td><td class="c6 r"><span class="acts" style="display:inline-flex;flex-wrap:nowrap"><button class="sm" data-edit="${e(x.id)}" aria-label="${e(x.desc)} düzenle">Düzenle</button><button class="sm del" data-del="${e(x.id)}" aria-label="${e(x.desc)} sil">Sil</button></span></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Henüz kayıt yok.</p>'}
+const dirty=new Set;
+function settings(){if(!S.open)return;for(const c of S.cards){let f=$('cs-'+c.id);if(!f){f=document.createElement('form');f.id='cs-'+c.id;f.className='s-'+kid(c.id);f.noValidate=true;
+    f.innerHTML=`<label class="w">Kart adı<input class="f" name="name" id="n-${e(c.id)}" maxlength="30"></label><label>Kesim günü<input class="f" name="cut" id="u-${e(c.id)}" type="number" min="1" max="31"></label><label>Ödeme günü<input class="f" name="pay" id="p-${e(c.id)}" type="number" min="1" max="31"></label><label class="w">Kesim günü yapılan işlem<select class="f" name="same" id="s-${e(c.id)}"><option value="1">O ayın ekstresine girsin</option><option value="0">Sonraki ekstreye girsin</option></select></label><label class="w">Değişiklik kimi etkilesin<select class="f" name="scope" id="o-${e(c.id)}"><option value="all">Tüm harcamaları yeniden dağıt</option><option value="new">Yalnızca bugünden sonraki işlemler</option></select></label><p class="w err" role="alert" hidden></p><button class="b w" disabled>Kaydet</button>`;
+    f.oninput=()=>{dirty.add(c.id);f.querySelector('.b').disabled=false;f.querySelector('.err').hidden=true};
+    f.onsubmit=async v=>{v.preventDefault();const o=card(c.id),E=f.elements,cut=+E.cut.value,pay=+E.pay.value,name=E.name.value.trim(),g=d=>Number.isInteger(d)&&d>0&&d<32;
+      if(!name||!g(cut)||!g(pay)){const p=f.querySelector('.err');p.textContent=name?'Günler 1 ile 31 arasında olmalı.':'Kart adını yaz.';p.hidden=false;return}
+      const same=E.same.value==='1',ch=cut!==o.cut||pay!==o.pay||same!==(o.same!==false),t=now();let hist=(o.hist||[]).map(h=>({...h}));
+      if(ch)hist=E.scope.value==='all'?[]:hist.some(h=>h.until===t)?hist:[...hist,{until:t,cut:o.cut,pay:o.pay,same:o.same!==false}];
+      f.querySelector('.b').disabled=true;
+      if(await save(()=>yaz('kart',{id:c.id,name,cut,pay,same,hist}),name+' ayarları buluta kaydedildi.')){S.cards=S.cards.map(z=>z.id===c.id?{...z,name,cut,pay,same,hist}:z);render();dirty.delete(c.id);settings()}else f.querySelector('.b').disabled=false};
+    $('cs').append(f)}
+  if(!dirty.has(c.id)){const E=f.elements;E.name.value=c.name;E.cut.value=c.cut;E.pay.value=c.pay;E.same.value=c.same===false?'0':'1'}}}
+/* ---- Açılış ---- */
+{const h=location.hash.match(/^#kur-([0-9a-f]+)$/);if(h)kod=h[1];const c=LS.get('son');if(c)try{take(JSON.parse(c))}catch{}
+art();render();setOpen(false);if(LS.get('grafik'))setCharts(true);load();if(key)yaz('yokla').catch(()=>{});if(kod&&!key)login()}
+}
+</script></body></html>
