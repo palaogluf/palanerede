@@ -1,13 +1,13 @@
 {
- "name": "Vade",
- "short_name": "Vade",
+ "name": "Kardeş Bankası",
+ "short_name": "Kardeş",
  "lang": "tr",
  "start_url": "./",
  "scope": "./",
  "id": "./",
  "display": "standalone",
  "background_color": "#ffffff",
- "theme_color": "#ffffff",
+ "theme_color": "#1b3fe0",
  "icons": [
   {
    "src": "icon-192.png",
