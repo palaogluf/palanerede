@@ -1095,17 +1095,6 @@ header .marka{display:block;width:212px;margin:0 auto;padding:0;border:0;backgro
 header .marka .logo{display:block}
 header .marka:active{opacity:.7}
 
-.gorunum{display:block;margin:22px auto 4px;min-height:42px;padding:0 20px;border:1.5px solid var(--pine);background:var(--white);color:var(--pine);font-size:13px;font-weight:800}
-body.web .wrap,body.web .tabs{max-width:1180px}
-body.web header .marka,body.web header .logo{width:340px;max-width:340px}
-body.web #view:has(.yan){display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px;align-items:start;padding:0 18px}
-body.web .yan{min-width:0;position:sticky;top:10px}
-body.web .yan>*{margin-left:0;margin-right:0}
-body.web .gunler{min-width:0;columns:2;column-gap:18px}
-body.web .gunler>*{break-inside:avoid}
-body.web .gunler>.day{display:inline-block;width:100%;margin:26px 0 0}
-body.web .yan{padding-top:26px}
-body.web .gunler.tek{columns:1;max-width:620px}
 .shot.yatay{width:430px}
 .yatay .ybas{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 28px 14px;border-bottom:4px solid #c4202e;background:#fbf7ec}
 .yatay .ybas .logo{display:block;width:420px;height:auto;flex:none}
@@ -1536,16 +1525,6 @@ function program(){
   ${cal}${range().includes(t)?'':'<button class="back" data-today>Bugüne dön</button>'}
   ${shown.map(d=>dayBlock(d,list.filter(m=>sportDay(m)===d))).join('')||'<div class="empty">BU AY İÇİN KAYIT YOK</div>'}<div class="sign">${mark('')}</div>`;
 }
-/* ---- web görünümü: kaydedilmez, her açılış mobil ---- */
-let web=false;
-function webGor(){
-  web=!web;document.body.classList.toggle('web',web);
-  let v=document.querySelector('meta[name=viewport]');
-  if(!v){v=document.createElement('meta');v.name='viewport';document.head.appendChild(v)}
-  webGor.ilk??=v.content||'width=device-width,initial-scale=1';
-  v.content=web?'width=1180':webGor.ilk;
-  render();scrollTo(0,0);
-}
 /* ---- yatay görsel (1920 genişlik) ---- */
 async function zemin(g,W,H){g.fillStyle='#f7f1e3';g.fillRect(0,0,W,H);
     {const tile=await loadImg('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2070%22%20width%3D%22120%22%20height%3D%2270%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a8894a%22%20stroke-opacity%3D%22.2%22%20stroke-width%3D%22.8%22%3E%3Cpath%20d%3D%22M0%2035%2020%200H60L80%2035%2060%2070H20ZM80%2035H120%22%2F%3E%3Cpath%20d%3D%22M40%2029%2044%2035%2040%2041%2036%2035Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E');if(tile)for(let ty=0;ty<H;ty+=70)for(let tx=0;tx<W;tx+=120)g.drawImage(tile,tx,ty,120,70)}
@@ -1600,18 +1579,10 @@ async function makeWide(view){
   c.toBlob(b=>{poster={blob:b,name:`pala-yatay-${view}-${ds[0]}.png`}});
   open(`<h3>Yatay görsel hazır</h3><p>İndir düğmesini kullan ya da görsele basılı tut.</p><button class="big" data-act="png">Görseli indir</button><img class="poster" alt="Yatay program görseli" src="${url}">`);
 }
-/* web düzeni: solda sıradaki maç ve takvim, sağda günler */
-function webDuzen(){
-  const v=$('view');if(!web||ui.tab!=='program')return;
-  const yan=document.createElement('aside'),gunler=document.createElement('div');yan.className='yan';gunler.className='gunler';
-  for(const e of [...v.children])(e.matches('.day,.empty')?gunler:yan).appendChild(e);
-  if(gunler.children.length<2)gunler.classList.add('tek');
-  v.append(yan,gunler);fitNames(v);
-}
 function share(){
   return `<div class="panel"><h3>Program görseli</h3><p>Seçili tarihin programını tek görsel olarak telefonuna al.</p>
   <button class="big" data-poster="week">Haftalık görsel</button><div class="two"><button class="big alt" data-poster="day">Günlük</button><button class="big alt" data-poster="month">Aylık</button></div></div>
-  <div class="panel"><h3>Yatay görsel (web)</h3><p>1920 piksel genişliğinde, bilgisayar ve TV ekranı için.</p>
+  <div class="panel"><h3>Yatay görsel</h3><p>1920 piksel genişliğinde, bilgisayar ve TV ekranı için.</p>
   <button class="big" data-wide="week">Haftalık yatay</button><div class="two"><button class="big alt" data-wide="day">Günlük yatay</button><button class="big alt" data-wide="month">Aylık yatay</button></div></div>
   <div class="panel"><h3>Telefon takvimi</h3><p>${rangeTitle(ui.view,range())} programı. iPhone ve Android takvimleri .ics dosyasını açar.</p>
   <button class="big" data-act="ics">Takvim dosyasını indir</button><button class="big alt" data-act="copy">Programı metin olarak kopyala</button></div>`;
@@ -1663,8 +1634,6 @@ function adminView(){
 function render(){
   if(!admin&&ui.tab==='admin')ui.tab='program';
   $('view').innerHTML=ui.tab==='program'?program():ui.tab==='share'?share():adminView();
-  $('view').insertAdjacentHTML('beforeend',`<button class="gorunum" data-act="web">${web?'Mobil görünüme dön':'Web görünümüne geç'}</button>`);
-  webDuzen();
   $('tabs').innerHTML=[['program','Program','prog'],['share','Kaydet','save'],...(admin?[['admin','Yönetim','cog']]:[])].map(([k,n,i])=>`<button data-tab="${k}" aria-pressed="${ui.tab===k}">${ic(i)}<span>${n}</span></button>`).join('')+`<button id="auth" data-act="auth" class="${admin?'on':''}">${LOCK.replace('<svg','<svg class="i"')}<span>${admin?'Çıkış':'Admin'}</span></button>`;
 }
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3500)}
@@ -2047,7 +2016,6 @@ document.addEventListener('click',async e=>{
   else if('close' in d)close();
   else if(d.act==='auth'){if(admin){admin=false;sifre='';check=null;close();render();toast('Misafir görünümüne dönüldü')}else pinSheet()}
   else if(d.act==='pin')pinCheck();
-  else if(d.act==='web')webGor();
   else if(d.wide){b.disabled=true;try{await makeWide(d.wide)}catch(e){console.error(e);toast('Görsel oluşturulamadı.')}b.disabled=false}
   else if(d.act==='retry'){ready=false;render();boot()}
   else if(d.sub){adminTab=d.sub;render()}
