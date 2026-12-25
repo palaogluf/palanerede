@@ -1094,16 +1094,6 @@ header .logo,.shot header .logo{width:212px;max-width:212px;height:auto}
 header .marka{display:block;width:212px;margin:0 auto;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 header .marka .logo{display:block}
 header .marka:active{opacity:.7}
-
-.shot.yatay{width:430px}
-.yatay .ybas{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 28px 14px;border-bottom:4px solid #c4202e;background:#fbf7ec}
-.yatay .ybas .logo{display:block;width:420px;height:auto;flex:none}
-.yatay .ytitle{padding:14px 44px;background:#14503a;color:#fff;font-size:34px;font-weight:800;line-height:44px;white-space:nowrap;clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,22px 100%,0 50%)}
-.yatay .ygovde{display:flex;align-items:flex-start;justify-content:center;gap:10px;padding:8px 10px 0}
-.yatay .ykol{width:380px;flex:none;display:flex;flex-direction:column}
-.yatay .ykol>.day{margin:16px 0 0}
-.yatay .ykol>.stage{margin-top:22px}
-.yatay .nm .saat b{letter-spacing:0;font-variant-numeric:normal;font-feature-settings:normal}
 </style>
 <div class="wrap">
 <header></header>
@@ -1525,65 +1515,9 @@ function program(){
   ${cal}${range().includes(t)?'':'<button class="back" data-today>Bugüne dön</button>'}
   ${shown.map(d=>dayBlock(d,list.filter(m=>sportDay(m)===d))).join('')||'<div class="empty">BU AY İÇİN KAYIT YOK</div>'}<div class="sign">${mark('')}</div>`;
 }
-/* ---- yatay görsel (1920 genişlik) ---- */
-async function zemin(g,W,H){g.fillStyle='#f7f1e3';g.fillRect(0,0,W,H);
-    {const tile=await loadImg('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2070%22%20width%3D%22120%22%20height%3D%2270%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a8894a%22%20stroke-opacity%3D%22.2%22%20stroke-width%3D%22.8%22%3E%3Cpath%20d%3D%22M0%2035%2020%200H60L80%2035%2060%2070H20ZM80%2035H120%22%2F%3E%3Cpath%20d%3D%22M40%2029%2044%2035%2040%2041%2036%2035Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E');if(tile)for(let ty=0;ty<H;ty+=70)for(let tx=0;tx<W;tx+=120)g.drawImage(tile,tx,ty,120,70)}
-    const pitch=getComputedStyle(document.body,'::before').backgroundImage.match(/url\("(data:image\/svg\+xml,[^"]*)"\)/);
-    if(pitch){const src=decodeURIComponent(pitch[1].slice(pitch[1].indexOf(',')+1));const img=await loadImg(svgUrl(src.replace('<svg ','<svg width="1600" height="3440" ')));if(img)for(let x=0;x<W;x+=390)for(let y=0;y<H;y+=838)g.drawImage(img,x,y,390,838)}
-    }
-/* sırayı bozmadan sütunlara böl: en uzun sütun olabildiğince kısa olsun */
-function bol(h,n){
-  let lo=Math.max(...h),hi=h.reduce((a,b)=>a+b,0);
-  const say=l=>h.reduce((s,v)=>{if(s.t+v>l){s.n++;s.t=v}else s.t+=v;return s},{n:1,t:0}).n;
-  while(hi-lo>1){const m=(lo+hi)>>1;say(m)>n?lo=m+1:hi=m}
-  const cols=[[]];let t=0;h.forEach((v,i)=>{if(t+v>hi&&cols[cols.length-1].length){cols.push([]);t=0}cols[cols.length-1].push(i);t+=v});
-  return {cols,max:Math.max(...cols.map(c=>c.reduce((a,i)=>a+h[i],0)))};
-}
-async function makeWide(view){
-  const {ds,html}=shotHtml(view),gecici=document.createElement('div');gecici.innerHTML=html;
-  const bloklar=[...gecici.querySelector('main').children].filter(e=>!e.classList.contains('ctl')&&!e.classList.contains('sign'));
-  if(ds.includes(today())){
-    const was=admin;admin=false;const h=document.createElement('div');h.className='stage';h.innerHTML=hero();admin=was;
-    if(h.querySelector('.nm')){h.querySelectorAll('.cd').forEach(e=>e.remove());bloklar.push(h)}
-  }
-  const root=document.createElement('div');root.className='shot yatay';
-  root.innerHTML=`<div class="ybas">${LOGO}<div class="ytitle"><span>${rangeTitle(view,ds)}${view==='month'?'':' '+ds[0].slice(0,4)}</span></div></div><main class="ygovde"><div class="ykol"></div></main>`;
-  const bas=root.firstElementChild,govde=root.lastElementChild,ilk=govde.firstElementChild;
-  ilk.append(...bloklar);
-  root.querySelectorAll('[id]').forEach(e=>{if(!e.closest('svg'))e.removeAttribute('id')});
-  root.querySelectorAll('.day.now').forEach(e=>e.classList.remove('now'));root.querySelectorAll('.day .today').forEach(e=>e.remove());root.querySelectorAll('.mt .sp b').forEach(b=>b.textContent=b.dataset.s);
-  document.body.appendChild(root);
-  let url,c;
-  try{
-    await document.fonts.ready;
-    fitNames(root);
-    await Promise.all([...root.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
-    const h=bloklar.map((e,i)=>(bloklar[i+1]?bloklar[i+1].offsetTop:e.offsetTop+e.offsetHeight+8)-e.offsetTop);
-    let sec;
-    for(let n=Math.min(2,bloklar.length);n<=Math.min(6,bloklar.length);n++){
-      const d=bol(h,n),W=Math.max(3,n)*390+40,H=bas.offsetHeight+d.max+30,fark=Math.abs(Math.log(W/H/(16/9)));
-      if(!sec||fark<sec.fark)sec={...d,W,H,fark};
-    }
-    if(!sec)sec={cols:[bloklar.map((_,i)=>i)],W:1210,H:0};
-    const W=sec.W;root.style.width=W+'px';
-    govde.innerHTML='';for(const col of sec.cols){const k=document.createElement('div');k.className='ykol';k.append(...col.map(i=>bloklar[i]));govde.appendChild(k)}
-    fitNames(root);
-    const o=root.getBoundingClientRect(),H=Math.max(Math.ceil(o.height)+10,Math.round(W*9/16));
-    const k=Math.min(1920/W,16000/H,Math.sqrt(15e6/(W*H)));
-    c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
-    const g=c.getContext('2d');g.scale(k,k);
-    await zemin(g,W,H);
-    for(const e of root.children)await paint(g,e,o);
-    url=c.toDataURL('image/png');
-  }finally{root.remove()}
-  c.toBlob(b=>{poster={blob:b,name:`pala-yatay-${view}-${ds[0]}.png`}});
-  open(`<h3>Yatay görsel hazır</h3><p>İndir düğmesini kullan ya da görsele basılı tut.</p><button class="big" data-act="png">Görseli indir</button><img class="poster" alt="Yatay program görseli" src="${url}">`);
-}
 function share(){
   return `<div class="panel"><h3>Program görseli</h3><p>Seçili tarihin programını tek görsel olarak telefonuna al.</p>
   <button class="big" data-poster="week">Haftalık görsel</button><div class="two"><button class="big alt" data-poster="day">Günlük</button><button class="big alt" data-poster="month">Aylık</button></div></div>
-  <div class="panel"><h3>Yatay görsel</h3><p>1920 piksel genişliğinde, bilgisayar ve TV ekranı için.</p>
-  <button class="big" data-wide="week">Haftalık yatay</button><div class="two"><button class="big alt" data-wide="day">Günlük yatay</button><button class="big alt" data-wide="month">Aylık yatay</button></div></div>
   <div class="panel"><h3>Telefon takvimi</h3><p>${rangeTitle(ui.view,range())} programı. iPhone ve Android takvimleri .ics dosyasını açar.</p>
   <button class="big" data-act="ics">Takvim dosyasını indir</button><button class="big alt" data-act="copy">Programı metin olarak kopyala</button></div>`;
 }
@@ -2016,7 +1950,6 @@ document.addEventListener('click',async e=>{
   else if('close' in d)close();
   else if(d.act==='auth'){if(admin){admin=false;sifre='';check=null;close();render();toast('Misafir görünümüne dönüldü')}else pinSheet()}
   else if(d.act==='pin')pinCheck();
-  else if(d.wide){b.disabled=true;try{await makeWide(d.wide)}catch(e){console.error(e);toast('Görsel oluşturulamadı.')}b.disabled=false}
   else if(d.act==='retry'){ready=false;render();boot()}
   else if(d.sub){adminTab=d.sub;render()}
   else if(d.unlogo){if(await putLogo(d.unlogo,null))toast('Logo kaldırıldı')}
